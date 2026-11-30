@@ -6,6 +6,10 @@
  * so the Developer (free) quota is not burned. enableLogs stays off.
  */
 
+import type * as Sentry from '@sentry/nextjs';
+
+type SentryInitOptions = Parameters<typeof Sentry.init>[0];
+
 export const SENTRY_TRACES_SAMPLE_RATE_PRODUCTION = 0.05;
 export const SENTRY_TRACES_SAMPLE_RATE_UAT = 0.2;
 /** Used only if Sentry is initialized locally; today init is production-only. */
@@ -22,6 +26,32 @@ export const SENTRY_REPLAY_MASKING = {
 	maskAllInputs: true,
 	blockAllMedia: true,
 } as const;
+
+/**
+ * v10-preserving dataCollection baseline (Sentry v11 MIGRATION.md).
+ *
+ * In @sentry/nextjs v11 `sendDefaultPii` was replaced by `dataCollection`,
+ * and leaving it UNSET is now permissive: userInfo, cookies, HTTP bodies,
+ * database query data, queue payloads and genAI inputs/outputs default ON.
+ * gatherKids handles child/guardian PII — pin the documented v10 default
+ * explicitly in every init via getSharedSentryRuntimeOptions().
+ */
+export const SENTRY_DATA_COLLECTION_BASELINE: NonNullable<
+	SentryInitOptions['dataCollection']
+> = {
+	userInfo: false,
+	cookies: false,
+	httpHeaders: {
+		request: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+		response: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+	},
+	httpBodies: [],
+	urlQueryParams: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+	genAI: { inputs: false, outputs: false },
+	databaseQueryData: false,
+	queues: false,
+	graphQL: { document: false, variables: false },
+};
 
 type EnvLike = Record<string, string | undefined>;
 
@@ -77,6 +107,7 @@ export function getSharedSentryRuntimeOptions(input: SentrySamplingInput = {}) {
 	return {
 		tracesSampleRate: getTracesSampleRate(input),
 		enableLogs: SENTRY_ENABLE_LOGS,
+		dataCollection: SENTRY_DATA_COLLECTION_BASELINE,
 	};
 }
 

@@ -1,4 +1,4 @@
-import {withSentryConfig} from '@sentry/nextjs';
+import {withSentryConfig} from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 import { resolveSentryRelease } from './src/lib/sentry/release';
 
@@ -91,5 +91,8 @@ export default withSentryConfig(nextConfig, {
 
   // gatherKids scheduled jobs run in GitHub Actions (daily-digest.yml), not Vercel Cron.
   // Keep the one free Sentry cron monitor for the daily digest check-in; do not auto-create Vercel monitors.
-  automaticVercelMonitors: false,
+  // v11: automaticVercelMonitors moved under `webpack` (SentryBuildOptions.webpack).
+  webpack: {
+    automaticVercelMonitors: false,
+  },
 });

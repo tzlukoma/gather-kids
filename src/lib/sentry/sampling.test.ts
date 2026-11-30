@@ -1,4 +1,5 @@
 import {
+	SENTRY_DATA_COLLECTION_BASELINE,
 	SENTRY_ENABLE_LOGS,
 	SENTRY_REPLAYS_ON_ERROR_SAMPLE_RATE,
 	SENTRY_REPLAYS_SESSION_SAMPLE_RATE,
@@ -42,6 +43,29 @@ describe('Sentry sampling policy', () => {
 		).toBe(SENTRY_TRACES_SAMPLE_RATE_DEV);
 	});
 
+	it('keeps the v10-preserving dataCollection baseline (v11 defaults are permissive)', () => {
+		// MIGRATION.md v10→v11: unset dataCollection now collects userInfo, cookies,
+		// HTTP bodies, DB query data, queue payloads and genAI I/O by default.
+		// gatherKids handles child/guardian PII — pin the documented v10 baseline.
+		expect(SENTRY_DATA_COLLECTION_BASELINE).toEqual({
+			userInfo: false,
+			cookies: false,
+			httpHeaders: {
+				request: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+				response: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+			},
+			httpBodies: [],
+			urlQueryParams: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+			genAI: { inputs: false, outputs: false },
+			databaseQueryData: false,
+			queues: false,
+			graphQL: { document: false, variables: false },
+		});
+		expect(
+			getSharedSentryRuntimeOptions({ environment: 'uat' }).dataCollection
+		).toBe(SENTRY_DATA_COLLECTION_BASELINE);
+	});
+
 	it('shares Replay policy and enableLogs via helpers', () => {
 		expect(getClientReplaySampleRates()).toEqual({
 			replaysSessionSampleRate: 0,
@@ -53,6 +77,7 @@ describe('Sentry sampling policy', () => {
 		expect(getSharedSentryRuntimeOptions({ env: { NODE_ENV: 'production' } })).toEqual({
 			tracesSampleRate: 0.05,
 			enableLogs: false,
+			dataCollection: SENTRY_DATA_COLLECTION_BASELINE,
 		});
 		expect(SENTRY_REPLAY_MASKING).toEqual({
 			maskAllText: true,

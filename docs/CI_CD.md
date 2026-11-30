@@ -459,11 +459,11 @@ This section covers **source maps, uptime, the one free cron monitor, alerts, an
 
 `src/generated/` is **gitignored** — nothing under it is committed. `scripts/inject-build-info.mjs` regenerates `build-info.json` on `postinstall` (so it exists right after `npm ci`, for editors and ad-hoc `npx jest`) and again on `predev` / `prebuild` / `pretypecheck` / `pretest` (so each run stamps fresh values). `next.config.ts` imports it transitively via `src/lib/sentry/release.ts`, so *any* command that loads the Next config — including `jest` through `next/jest` — needs the file present.
 
-[#258](https://github.com/tzlukoma/gather-kids/issues/258) / [#264](https://github.com/tzlukoma/gather-kids/pull/264) set SDK `release` from `buildInfo.appVersion` so uploaded maps and runtime events share the same release name (for example `1.8.2`). `withSentryConfig` in `next.config.ts` uses the same `resolveSentryRelease()` helper (`src/lib/sentry/release.ts`) so webpack source-map uploads tag that semver instead of the git commit SHA. Optional override: set `SENTRY_RELEASE` in the build environment.
+[#258](https://github.com/tzlukoma/gather-kids/issues/258) / [#264](https://github.com/tzlukoma/gather-kids/pull/264) set SDK `release` from `buildInfo.appVersion` so uploaded maps and runtime events share the same release name (for example `1.8.2`). `withSentryConfig` in `next.config.ts` (imported from `@sentry/nextjs/config` since SDK v11) uses the same `resolveSentryRelease()` helper (`src/lib/sentry/release.ts`) so webpack source-map uploads tag that semver instead of the git commit SHA. Optional override: set `SENTRY_RELEASE` in the build environment.
 
 ### `SENTRY_AUTH_TOKEN` (Vercel only — never `ci.yml`)
 
-Source maps upload from the **Vercel production build** when `SENTRY_AUTH_TOKEN` is present. `withSentryConfig` already reads `process.env.SENTRY_AUTH_TOKEN`.
+Source maps upload from the **Vercel production build** when `SENTRY_AUTH_TOKEN` is present. `withSentryConfig` (`@sentry/nextjs/config`) already reads `process.env.SENTRY_AUTH_TOKEN`.
 
 | Where | Set `SENTRY_AUTH_TOKEN`? |
 |-------|--------------------------|

@@ -489,14 +489,14 @@ The Sentry tunnel is `/monitoring` (`tunnelRoute` in `next.config.ts`). Middlewa
 
 **CI dummy builds must not upload source maps.** `.github/workflows/ci.yml` must not set `SENTRY_AUTH_TOKEN`. Uploads are for Vercel/production builds only (see #260).
 
-**Turbopack sourcemaps:** Local `npm run dev` uses Turbopack. Production stays on webpack (`next build` without `--turbopack`). The repo is on **Next.js 16** and `@sentry/nextjs` **^10.73**; keep production on webpack unless Turbopack production sourcemaps are explicitly validated for this stack.
+**Turbopack sourcemaps:** Local `npm run dev` uses Turbopack. Production stays on webpack (`next build` without `--turbopack`). The repo is on **Next.js 16** and `@sentry/nextjs` **^11.20**; keep production on webpack unless Turbopack production sourcemaps are explicitly validated for this stack.
 
 Sample rates, Replay policy, and PII scrubbing are shared from `src/lib/sentry/` (do not copy magic numbers into each init file):
 
 - **Traces:** `tracesSampleRate` is **0.05** in production and **0.2** in UAT (`NEXT_PUBLIC_DEPLOY_ENV=uat` or Sentry `environment === 'uat'`). It is not `1.0` in production. Local/dev may use a higher rate if Sentry is initialized there.
 - **Replay:** stays on. `replaysSessionSampleRate` is `0` (no session recordings). `replaysOnErrorSampleRate` is `1.0` (record only sessions that error). Replay uses default masking: `maskAllText`, `maskAllInputs`, `blockAllMedia`.
 - **Logs:** `enableLogs` is `false` so log volume does not consume the free-plan quota.
-- **Privacy:** `beforeSend` (`src/lib/sentry/scrub.ts`) strips emails, obvious name fields, and request/response bodies. Stack traces are kept. Do **not** call `Sentry.setUser` with guardian email or child identifiers. **Sentry is an error-monitoring tool, not a store of family records.**
+- **Privacy:** `beforeSend` (`src/lib/sentry/scrub.ts`) strips emails, obvious name fields, and request/response bodies. Stack traces are kept. The v10-preserving `dataCollection` baseline (`SENTRY_DATA_COLLECTION_BASELINE` in `src/lib/sentry/sampling.ts`) is set explicitly because Sentry v11 defaults are permissive when unset. Do **not** call `Sentry.setUser` with guardian email or child identifiers. **Sentry is an error-monitoring tool, not a store of family records.**
 
 ### Performance monitoring (Web Vitals)
 
