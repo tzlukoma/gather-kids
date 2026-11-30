@@ -35,6 +35,7 @@ updates:
     # @genkit-ai/next@1.42.0 requires Zod 3, and ts-jest@29.4.12
     # requires TypeScript <7. Commitlint CLI 21 requires Git support for
     # --end-of-options, which the supported macOS system Git 2.23 lacks.
+    # @types/node 26 conflicts with engines node >=22.22.2 <23.
     ignore:
       - dependency-name: "zod"
         update-types:
@@ -43,6 +44,9 @@ updates:
         update-types:
           - "version-update:semver-major"
       - dependency-name: "@commitlint/cli"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@types/node"
         update-types:
           - "version-update:semver-major"
     labels:
