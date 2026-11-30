@@ -45,6 +45,10 @@ updates:
       - dependency-name: "@commitlint/cli"
         update-types:
           - "version-update:semver-major"
+      # @types/node majors track Node majors; engines pins node >=22.22.2 <23.
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
     labels:
       - "dependencies"
     commit-message:
