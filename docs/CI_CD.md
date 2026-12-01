@@ -504,7 +504,7 @@ gatherKids crons are GitHub Actions, not Vercel Cron. `automaticVercelMonitors` 
 
 - **Monitor slug:** `daily-digest`
 - **Schedule upserted on check-in:** `0 11 * * *` (`UTC`), 15-minute margin, 30-minute max runtime
-- **Check-in:** `sentry-cli monitors run daily-digest -- …` wraps `node scripts/dailyDigest.js`. CLI check-ins authenticate with the **project DSN**, not an org auth token.
+- **Check-in:** `sentry-cli monitors run daily-digest -- …` wraps `node scripts/dailyDigest.js`. CLI check-ins authenticate with the **project DSN**, not an org auth token. Since `@sentry/nextjs` v11 dropped its `@sentry/cli` dependency (PR #617), the workflow fetches the CLI pinned via `npx --yes @sentry/cli@3.8.2`; if the wrapper fails before the digest starts, the digest still runs without a check-in (issue #627).
 
 **GitHub Environment secret (digest workflow only):**
 
