@@ -67,6 +67,10 @@ jobs:
       # Check-in uses the project DSN (SENTRY_DSN on GitHub Environment `production-ops`), not SENTRY_AUTH_TOKEN.
       # Never add Sentry secrets to ci.yml. Digest still runs if the secret is missing.
       # Use production-ops (no required reviewers) so scheduled runs are not gated by `production`.
+      # @sentry/nextjs v11 no longer depends on @sentry/cli (PR #617), so the CLI is
+      # fetched pinned via npx instead of ./node_modules/.bin. The digest must never
+      # be blocked by the check-in wrapper: if the wrapper fails before the digest
+      # starts, fall back to running the digest directly (issue #627).
       - name: Run daily digest (PROD)
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
@@ -77,18 +81,35 @@ jobs:
           echo "Environment: $ENVIRONMENT"
           echo "Dry run: $DRY_RUN"
           echo "Test mode: $TEST_MODE"
-          if [ -n "${SENTRY_DSN:-}" ]; then
-            echo "Sentry cron check-in: monitor slug daily-digest"
-            ./node_modules/.bin/sentry-cli monitors run \
-              --environment production \
-              --schedule "0 11 * * *" \
-              --timezone "UTC" \
-              --check-in-margin 15 \
-              --max-runtime 30 \
-              daily-digest \
-              -- node scripts/dailyDigest.js
-          else
+          if [ -z "${SENTRY_DSN:-}" ]; then
             echo "::notice::SENTRY_DSN is not set on GitHub Environment production-ops. Digest will run without a Sentry cron check-in. Add the project DSN as SENTRY_DSN on that environment only (never ci.yml)."
+            node scripts/dailyDigest.js
+            exit $?
+          fi
+          echo "Sentry cron check-in: monitor slug daily-digest"
+          # Marker lets us tell "wrapper failed before starting the digest" (fall
+          # back to a direct run) from "the digest itself failed" (propagate, no re-run).
+          # A fresh mktemp -d dir avoids any create/remove race on the marker path.
+          # If the wrapper fails AFTER the digest ran (e.g. check-in send error), the
+          # step fails without re-running: the email already went out. Real sentry-cli
+          # exits with the program's code even when the final check-in send fails.
+          DIGEST_STARTED_MARKER="$(mktemp -d)/started"
+          if npx --yes @sentry/cli@3.8.2 monitors run \
+            --environment production \
+            --schedule "0 11 * * *" \
+            --timezone "UTC" \
+            --check-in-margin 15 \
+            --max-runtime 30 \
+            daily-digest \
+            -- bash -ec 'touch "$1"; exec node scripts/dailyDigest.js' _ "$DIGEST_STARTED_MARKER"; then
+            echo "Daily digest completed with Sentry cron check-in."
+          else
+            rc=$?
+            if [ -f "$DIGEST_STARTED_MARKER" ]; then
+              echo "Daily digest exited $rc under the Sentry check-in wrapper; propagating failure without re-running."
+              exit "$rc"
+            fi
+            echo "::warning::Sentry cron check-in wrapper failed (exit $rc) before the digest started. Running digest without check-in so the email is not blocked."
             node scripts/dailyDigest.js
           fi
 
