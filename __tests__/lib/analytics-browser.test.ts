@@ -1,6 +1,11 @@
+/**
+ * @jest-environment-options {"url": "https://example.com"}
+ */
+import posthog from 'posthog-js';
 import {
 	buildAnalyticsDistinctId,
 	buildIdentifyProperties,
+	captureAnalyticsEvent,
 	getAnalyticsDeployEnv,
 	sanitizeAnalyticsProperties,
 	shouldInitBrowserPostHog,
@@ -26,6 +31,8 @@ describe('analytics browser helpers', () => {
 	};
 
 	afterEach(() => {
+		jest.restoreAllMocks();
+		jest.clearAllMocks();
 		if (originalEnv.deployEnv === undefined) {
 			delete process.env.NEXT_PUBLIC_DEPLOY_ENV;
 		} else {
@@ -131,6 +138,20 @@ describe('analytics browser helpers', () => {
 		expect(buildIdentifyProperties(AuthRole.ADMIN)).toEqual({
 			role: 'ADMIN',
 			deploy_env: 'uat',
+		});
+	});
+
+	it('adds deploy_env to captured event properties', () => {
+		jest.replaceProperty(process.env, 'NODE_ENV', 'production');
+		process.env.NEXT_PUBLIC_DEPLOY_ENV = 'production';
+		process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN = 'phc_test';
+		process.env.NEXT_PUBLIC_POSTHOG_HOST = 'https://us.i.posthog.com';
+
+		captureAnalyticsEvent('registration_submitted', { child_count: 2 });
+
+		expect(posthog.capture).toHaveBeenCalledWith('registration_submitted', {
+			child_count: 2,
+			deploy_env: 'production',
 		});
 	});
 
