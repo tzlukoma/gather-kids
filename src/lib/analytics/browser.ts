@@ -182,5 +182,8 @@ export function captureAnalyticsEvent(
 	properties?: Record<string, unknown>
 ): void {
 	if (!shouldInitBrowserPostHog()) return;
-	posthog.capture(event, sanitizeAnalyticsProperties(properties));
+	posthog.capture(event, {
+		...sanitizeAnalyticsProperties(properties),
+		deploy_env: getAnalyticsDeployEnv(),
+	});
 }
