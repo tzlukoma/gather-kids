@@ -1,0 +1,10 @@
+@import '@fontsource/work-sans/latin-300.css';
+@import '@fontsource/work-sans/latin-400.css';
+@import '@fontsource/work-sans/latin-600.css';
+@import '@fontsource/work-sans/latin-700.css';
+@import '@fontsource/merriweather/latin-300.css';
+@import '@fontsource/merriweather/latin-400.css';
+@import '@fontsource/merriweather/latin-700.css';
+
+/* Match layout.tsx font variables; bundle fonts locally for offline previews. */
+:root { --font-work-sans: 'Work Sans'; --font-merriweather: 'Merriweather'; }
