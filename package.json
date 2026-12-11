@@ -74,7 +74,10 @@
     "help:capture-screenshots": "node scripts/capture-help-screenshots.mjs",
     "commitlint": "commitlint",
     "commitlint:last": "commitlint --from HEAD~1 --to HEAD --verbose",
-    "commitlint:branch": "commitlint --from origin/main --to HEAD --verbose"
+    "commitlint:branch": "commitlint --from origin/main --to HEAD --verbose",
+    "storybook": "storybook dev -p 6006 --disable-telemetry",
+    "build-storybook": "storybook build --disable-telemetry",
+    "test-storybook": "playwright test --config=.storybook/playwright.config.ts"
   },
   "dependencies": {
     "@genkit-ai/google-genai": "^1.44.0",
@@ -141,7 +144,11 @@
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^21.2.4",
+    "@fontsource/merriweather": "5.3.1",
+    "@fontsource/work-sans": "5.3.1",
     "@playwright/test": "^1.65.1",
+    "@storybook/addon-docs": "11.0.5",
+    "@storybook/nextjs-vite": "11.0.5",
     "@supabase/supabase-js": "^2.119.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tanstack/react-query-devtools": "^5.108.4",
@@ -164,10 +171,12 @@
     "jsdom": "^31.0.1",
     "node-fetch": "^3.3.2",
     "postcss": "^8.5.34",
+    "storybook": "11.0.5",
     "supabase": "^2.117.0",
     "tailwindcss": "^4.3.3",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vite": "7.3.1"
   }
 }

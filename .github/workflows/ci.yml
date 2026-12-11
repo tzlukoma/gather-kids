@@ -76,6 +76,27 @@ jobs:
             .next/trace
           if-no-files-found: ignore
 
+  storybook:
+    name: storybook
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-node-app
+        with:
+          checkout: 'false'
+      - name: Build isolated UI catalog
+        run: npm run build-storybook
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify catalog and interactions
+        run: npm run test-storybook
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storybook-evidence
+          path: test-results/
+          if-no-files-found: ignore
+
   db-fk:
     name: db-fk
     runs-on: ubuntu-latest

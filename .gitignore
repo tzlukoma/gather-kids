@@ -84,3 +84,7 @@ prod-backup-*.dump
 
 # Local screenshot captures for PR evidence (scripts/dev/capture-screens.mjs)
 .screenshots/
+
+# Storybook generated output
+/storybook-static/
+/debug-storybook.log

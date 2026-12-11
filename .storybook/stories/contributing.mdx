@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction/Contributing Stories" />
+
+# Contributing stories
+
+Colocate typed CSF stories beside the real component. Keep shared fixtures/mocks
+and comparison/docs entries in `.storybook/`. Reuse components; never draw replicas.
+
+- Shared: `Components/<Category>/<Component>` (one family for shared implementations).
+- Screens: `Features/<Domain>/<Feature>/<Legacy|GatherSystem>`.
+- Comparisons: `Comparisons/<Domain>/<Feature>`.
+- Scenarios: Populated, Loading, Empty, Error where supported by the real component.
+
+Keep titles/IDs stable. Add domains beneath Features, not new top-level sections.
+Use the same fixtures, service date, and container widths for each pair. Clearly
+label side-by-side panels, stack on mobile, and link to individual stories.
+Label missing counterparts; retire Legacy stories only when their implementation retires.
+
+The global decorator provides a fresh React Query cache and synthetic auth context
+per story. The auth module is replaced only in Storybook; app providers never run.
+Use `fn()` from `storybook/test` for actions and mutations. App Router navigation
+is stubbed by the framework; override `parameters.nextjs.navigation` per story.
+
+Before adding data-backed screens, mock their hooks/DAL imports with Storybook module
+mocks; seed the query cache with typed fixtures. Do not use real providers, analytics,
+flags, camera, print, mail, or network writes. Keep dates fixed using `fixtures.ts`.
+The preview CSP blocks external connections. Unexpected requests are errors to fix.
+
+Use current `docs/DESIGN_TOKENS.md` and Rule A. Fontsource bundles the same Work Sans
+and Merriweather families/weights as the app locally, without Google font requests.
+The isolated Next config avoids loading the app's Sentry plugin and environment files.
+
+Run lint, typecheck, Jest, app build, and build-storybook before a draft PR. Check
+stories at desktop/mobile widths, keyboard focus, interactions, console, and network.
+Run `npm run test-storybook` after the static build (install Chromium with
+`npx playwright install chromium` once). CI builds and browser-checks Storybook on every PR; no hosting or paid service is required.
