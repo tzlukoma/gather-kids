@@ -172,7 +172,7 @@
     "node-fetch": "^3.3.2",
     "postcss": "^8.5.34",
     "storybook": "11.0.5",
-    "supabase": "^2.117.0",
+    "supabase": "^3.5.0",
     "tailwindcss": "^4.3.3",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
