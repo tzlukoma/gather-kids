@@ -17,18 +17,30 @@ import type {
   BibleBeeScenario,
   GuardianFixtureData,
 } from '../features/guardian-biblebee-fixtures';
+import {
+  syntheticAdminEssayPrompts,
+  syntheticAdminScriptures,
+  syntheticDivisions,
+  type EventsFixtureData,
+  type MinistriesFixtureData,
+} from '../features/staff-and-reg-fixtures';
+import { syntheticChildren } from '../features/fixtures';
 import { serviceDay } from '../fixtures';
 
 // Keep DashboardScenario export name for compatibility with existing dashboard preview
 export const DashboardScenario = createContext<Scenario>('Populated');
 export const FeatureScenarioContext = createContext<FeatureScenario>('Populated');
 export const BibleBeeScenarioContext = createContext<BibleBeeScenario>('Populated');
+export const UseEventsEndpointContext = createContext<boolean>(false);
+export const UseMinistriesEndpointContext = createContext<boolean>(false);
 
 const dashboardKey = (scenario: Scenario) => ['storybook-dashboard', scenario] as const;
 const doorKey = (scenario: FeatureScenario) => ['storybook-door', scenario] as const;
 const incidentsKey = (scenario: FeatureScenario) => ['storybook-incidents', scenario] as const;
 const guardianKey = (scenario: FeatureScenario) => ['storybook-guardian', scenario] as const;
 const bibleBeeKey = (scenario: BibleBeeScenario) => ['storybook-bible-bee', scenario] as const;
+const eventsKey = (scenario: FeatureScenario) => ['storybook-events', scenario] as const;
+const ministriesKey = (scenario: FeatureScenario) => ['storybook-ministries', scenario] as const;
 
 async function mockRequest(path: string, options?: RequestInit) {
   if (!navigator.serviceWorker.controller) {
@@ -143,8 +155,27 @@ export function useIncidents(_date?: string) {
   return { ...query, data: query.data?.incidents };
 }
 
+function useEventsBundle(enabled: boolean) {
+  const scenario = useContext(FeatureScenarioContext);
+  return useQuery<EventsFixtureData>({
+    queryKey: eventsKey(scenario),
+    enabled,
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/events?scenario=${scenario}`, { signal }),
+  });
+}
+
 export function useCheckInEvents() {
-  const query = useDoorData();
+  const scenario = useContext(FeatureScenarioContext);
+  const useEventsEndpoint = useContext(UseEventsEndpointContext);
+  const doorQuery = useQuery<DoorFixtureData>({
+    queryKey: doorKey(scenario),
+    enabled: !useEventsEndpoint,
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/door?scenario=${scenario}`, { signal }),
+  });
+  const eventsQuery = useEventsBundle(useEventsEndpoint);
+  const query = useEventsEndpoint ? eventsQuery : doorQuery;
   const persisted = query.isSuccess && Array.isArray(query.data?.events);
   const allEvents = persisted ? query.data!.events : FALLBACK_CHECK_IN_EVENTS;
   return {
@@ -277,8 +308,27 @@ export function useIncidentsForUser(_user: unknown) {
   return { ...query, data: query.data?.incidents };
 }
 
+function useMinistriesBundle(enabled: boolean) {
+  const scenario = useContext(FeatureScenarioContext);
+  return useQuery<MinistriesFixtureData>({
+    queryKey: ministriesKey(scenario),
+    enabled,
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/ministries?scenario=${scenario}`, { signal }),
+  });
+}
+
 export function useMinistries(_isActive?: boolean) {
-  const query = useIncidentsBundle();
+  const scenario = useContext(FeatureScenarioContext);
+  const useMinistriesEndpoint = useContext(UseMinistriesEndpointContext);
+  const incidentsQuery = useQuery<IncidentsFixtureData>({
+    queryKey: incidentsKey(scenario),
+    enabled: !useMinistriesEndpoint,
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/incidents?scenario=${scenario}`, { signal }),
+  });
+  const ministriesQuery = useMinistriesBundle(useMinistriesEndpoint);
+  const query = useMinistriesEndpoint ? ministriesQuery : incidentsQuery;
   return { ...query, data: query.data?.ministries };
 }
 
@@ -532,4 +582,74 @@ export function useSubmitEssayMutation(_childId?: string, _cycleId?: string) {
       );
     },
   });
+}
+
+// --- Events Admin hooks ---
+export function useEventUsage() {
+  const query = useEventsBundle(true);
+  return { ...query, data: query.data?.usage };
+}
+
+export const useCreateCheckInEvent = () => useNoopMutation();
+export const useRenameCheckInEvent = () => useNoopMutation();
+export const useSetCheckInEventArchived = () => useNoopMutation();
+export const useDeleteCheckInEvent = () => useNoopMutation();
+
+// --- Ministries Admin hooks ---
+export function useMinistryGroups() {
+  const query = useMinistriesBundle(true);
+  return { ...query, data: query.data?.groups };
+}
+
+export function useMinistriesInGroup(_groupId?: string) {
+  const query = useMinistriesBundle(true);
+  return { ...query, data: query.data?.ministries?.slice(0, 2) ?? [] };
+}
+
+export function useGroupsForMinistry(_ministryId?: string) {
+  const query = useMinistriesBundle(true);
+  return { ...query, data: query.data?.groups?.slice(0, 1) ?? [] };
+}
+
+export const useCreateMinistry = () => useNoopMutation();
+export const useUpdateMinistry = () => useNoopMutation();
+export const useDeleteMinistry = () => useNoopMutation();
+export const useCreateMinistryGroup = () => useNoopMutation();
+export const useUpdateMinistryGroup = () => useNoopMutation();
+export const useDeleteMinistryGroup = () => useNoopMutation();
+
+// --- Bible Bee Manage Admin hooks ---
+export function useDivisionsForCycle(cycleId?: string) {
+  return {
+    data: cycleId ? syntheticDivisions : [],
+    isLoading: false,
+    error: null,
+    refetch: fn(),
+  };
+}
+
+export function useEssayPromptsForCycle(cycleId?: string) {
+  return {
+    data: cycleId ? syntheticAdminEssayPrompts : [],
+    isLoading: false,
+    error: null,
+    refetch: fn(),
+  };
+}
+
+export function useScripturesForCycle(cycleId?: string) {
+  return {
+    data: cycleId ? syntheticAdminScriptures : [],
+    isLoading: false,
+    error: null,
+    refetch: fn(),
+  };
+}
+
+export function useChildren() {
+  return {
+    data: syntheticChildren,
+    isLoading: false,
+    error: null,
+  };
 }
