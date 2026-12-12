@@ -4,41 +4,94 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Contributing stories
 
-Colocate typed CSF stories beside shared components under `src/`. Keep feature-screen stories,
-shared fixtures, and MSW mocks in `.storybook/`. Reuse real components; never draw replicas.
+Follow these conventions when adding shared components or feature screens to the catalog.
 
-- Shared controls: `Components/<Category>/<Component>`.
-- Feature inventory: `Features/<Domain>/<Feature>` (one story family per feature — do not split
-  Legacy, GatherSystem, and Comparisons into separate sections).
-- States: `Populated`, `Loading`, `Empty`, `Error` (plus any domain-specific states supported by
-  the real screen).
-- Flagged features: add a boolean arg named after the real PostHog flag key (for example
-  `gathersystem_admin`, default `false` = Legacy, `true` = GatherSystem) and set
-  `parameters.featureFlag = { key: '<flag_key>' }`. Storybook exposes the toggle in **Controls**
-  and displays the active flag pill in Storybook's top manager toolbar (outside the preview
-  canvas so live UI layout stays untouched).
+---
 
-Keep titles/IDs stable. Add domains beneath `Features`, not new top-level sections.
-Retire a Legacy branch and its flag control only when that implementation is retired in the app.
+## 1. Where files belong
 
-The global decorator provides a fresh React Query cache and synthetic auth context per story.
-The auth module is replaced only in Storybook; app providers never run. Use `fn()` from
-`storybook/test` for actions and mutations. App Router navigation is stubbed by the framework;
-override `parameters.nextjs.navigation` per story.
+- **Shared UI primitives:** Colocate `<component>.stories.tsx` directly beside the component in `src/components/ui/` or `src/components/gatherKids/`.
+- **Full-screen feature stories & MSW fixtures:** Keep under `.storybook/stories/<feature>.stories.tsx` and `.storybook/<feature>/{fixtures,handlers,preview}.ts(x)`.
+- **Always import the real component.** Never draw mock replicas of app screens.
 
-Storybook always uses mocks. Dashboard hook adapters request the synthetic
-`/__storybook__/dashboard` endpoints, which MSW intercepts before a server sees them.
-Add typed fixtures and handlers under `.storybook/<feature>/`. Unhandled API requests are
-errors. The Vite mock boundary rejects real DAL, Supabase, analytics, remote flags, and
-API-route imports (including relative-path imports). Do not use real providers, analytics,
-flags, camera, print, mail, or network writes. Keep dates fixed using `fixtures.ts`.
-The preview CSP blocks external connections. Unexpected requests are errors to fix.
+---
 
-Use current `docs/DESIGN_TOKENS.md` and Rule A. Fontsource bundles the same Work Sans and
-Merriweather families/weights as the app locally, without Google font requests. The isolated
-Next config avoids loading the app's Sentry plugin and environment files.
+## 2. Sidebar naming & hierarchy
 
-Run lint, typecheck, Jest, app build, and `npm run build-storybook` before a draft PR. Check
-stories at desktop/mobile widths, keyboard focus, interactions, console, and network.
-Run `npm run test-storybook` after the static build (install Chromium with
-`npx playwright install chromium` once). CI builds and browser-checks Storybook on every PR.
+Keep the 4 top-level sections fixed (`Introduction`, `Foundations`, `Components`, `Features`). Do not add new top-level sections or split Legacy and GatherSystem into separate trees.
+
+- **Shared components:** `Components/<Category>/<Component>`
+  - Categories: `Actions`, `Forms`, `Feedback`, `Layout`, `Overlays`, `Notices`
+- **Feature screens:** `Features/<Domain>/<Feature>`
+  - Export each supported state as a story: `Populated`, `Loading`, `Empty`, `Error` (plus domain-specific states when meaningful).
+
+---
+
+## 3. Wiring a feature-flag toggle
+
+For any screen gated by a PostHog flag (`src/lib/flags/env.ts`), expose the **exact flag key** as a boolean arg in Storybook Controls **and** declare `parameters.featureFlag` so Storybook's top toolbar pill activates automatically (outside the preview iframe, keeping the live UI untouched):
+
+```tsx
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+
+interface DoorStoryArgs {
+  scenario: 'Populated' | 'Loading' | 'Empty' | 'Error';
+  gathersystem_door: boolean;
+}
+
+const meta: Meta<DoorStoryArgs> = {
+  title: 'Features/Door/Check-In',
+  args: { scenario: 'Populated', gathersystem_door: false },
+  argTypes: {
+    gathersystem_door: {
+      control: 'boolean',
+      description: 'Feature flag toggle: Off renders Legacy, On renders GatherSystem.',
+    },
+    scenario: { control: 'select', options: ['Populated', 'Loading', 'Empty', 'Error'] },
+  },
+  parameters: {
+    layout: 'padded',
+    featureFlag: {
+      key: 'gathersystem_door',
+      offLabel: 'Legacy',
+      onLabel: 'GatherSystem',
+    },
+  },
+  render: ({ scenario, gathersystem_door }) => (
+    <DoorPreview
+      key={`${scenario}-${gathersystem_door}`}
+      scenario={scenario}
+      gathersystemDoor={gathersystem_door}
+    />
+  ),
+};
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Populated: Story = {};
+export const Loading: Story = { args: { scenario: 'Loading' } };
+export const Empty: Story = { args: { scenario: 'Empty' } };
+export const Error: Story = { args: { scenario: 'Error' } };
+```
+
+---
+
+## 4. Isolation, tokens, and PII rules
+
+- **Synthetic data only:** Use obviously synthetic names (`Example Child`, `Synthetic Family`, `(555) 010-0199`). Never copy real guardian/child records, emails, or photos.
+- **No external requests:** Fonts load locally via Fontsource (Work Sans + Merriweather). Images must be inline data URIs or local synthetic fixtures. Any unhandled `/api/*` or `/__storybook__/*` fetch fails with HTTP 500.
+- **Design tokens & Rule A:** Follow `docs/DESIGN_TOKENS.md`. Reserve marigold (`variant="door"`) strictly for door-staff check-in/check-out CTAs — never for general alerts or announcements.
+- **Mock boundary:** `.storybook/mock-boundary.ts` blocks real DAL, Supabase, PostHog, and analytics imports at Vite build time. Route new data hooks through `.storybook/mocks/`.
+
+---
+
+## 5. Verification before opening a PR
+
+```bash
+npm run lint
+npm run typecheck
+npm run build-storybook
+npm run test-storybook   # requires Chromium (`npx playwright install chromium` once)
+```
+
+`catalog.spec.ts` automatically visits **every** story and docs page in `index.json` and verifies zero runtime errors and zero external network requests.
