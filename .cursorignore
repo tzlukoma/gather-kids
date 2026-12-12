@@ -1,0 +1,20 @@
+# Exclude generated bundles, lockfiles, and worktrees from broad AI indexing/search
+package-lock.json
+playwright-report/
+storybook-static/
+.next/
+.worktrees/
+.claude/worktrees/
+tmp/
+
+# Large non-app fixtures, exports, mappings, and binary screenshots
+scripts/seed/gather-kids-export.json
+scripts/import/mappings/
+public/help/screenshots/
+docs/pr-assets/
+docs/evidence/
+.figma-refs/
+
+# Archived docs and long release histories (read explicitly if needed)
+docs/archive/
+CHANGELOG.md

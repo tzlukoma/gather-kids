@@ -47,7 +47,19 @@ const eslintConfig = defineConfig([
 			'no-restricted-imports': 'off',
 		},
 	},
-	globalIgnores(['.next/**', 'out/**', 'build/**', 'storybook-static/**', 'next-env.d.ts', 'node_modules/**', 'jest.setup.js']),
+	globalIgnores([
+		'.next/**',
+		'out/**',
+		'build/**',
+		'storybook-static/**',
+		'next-env.d.ts',
+		'node_modules/**',
+		'jest.setup.js',
+		'.worktrees/**',
+		'.claude/**',
+		'tmp/**',
+		'playwright-report/**',
+	]),
 ]);
 
 export default eslintConfig;
