@@ -553,8 +553,8 @@ For detailed E2E test status — including the login → check-in → roster cov
 
 The application underwent a comprehensive audit in March 2026. Key documents:
 
-- **[docs/COMPREHENSIVE-AUDIT-REPORT.md](./docs/COMPREHENSIVE-AUDIT-REPORT.md)** — 109 findings across UX, Performance, Accessibility, Usability, and Maintenance categories
-- **[docs/audit-wave-status.md](./docs/audit-wave-status.md)** — implementation status for each of the 12 audit waves; links to GitHub issues for deferred work
+- **[docs/archive/COMPREHENSIVE-AUDIT-REPORT.md](./docs/archive/COMPREHENSIVE-AUDIT-REPORT.md)** — 109 findings across UX, Performance, Accessibility, Usability, and Maintenance categories
+- **[docs/archive/audit-wave-status.md](./docs/archive/audit-wave-status.md)** — implementation status for each of the 12 audit waves; links to GitHub issues for deferred work
 
 ---
 
@@ -585,7 +585,7 @@ Coding agents: [`AGENTS.md`](./AGENTS.md) is the operating contract. Thomas’s 
 - **[docs/PRODUCT_SPEC.md](./docs/PRODUCT_SPEC.md)**: Canonical product description (prefer this over older feature lists)
 - **[docs/CI_CD.md](./docs/CI_CD.md)**: Environments, CI, and deploy authority
 - **[docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md)**: Conventional commits and branching
-- Historical notes (may conflict with production): `docs/FEATURES.md`, `docs/blueprint.md`
+- Historical notes (archived, may conflict with production): `docs/archive/FEATURES.md`, `docs/archive/blueprint.md`
 
 ### External Resources
 
