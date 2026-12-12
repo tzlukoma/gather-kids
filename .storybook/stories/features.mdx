@@ -4,14 +4,27 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Feature inventory
 
-Each entry under `Features/<Domain>/<Feature>` inventories one real gatherKids screen and all
+Each section under `Features/<Domain>/<Feature>` catalogs one real gatherKids screen and all
 of its supported states (`Populated`, `Loading`, `Empty`, `Error`) using synthetic MSW data.
 
-Available now: **`Features/Administration/Dashboard`**.
+## How to inspect flagged features
 
-- Toggle **`gathersystem_admin`** in the **Controls** panel (or click the `gathersystem_admin`
-  pill in Storybook's top toolbar) to switch between **Off (Legacy)** and **On (GatherSystem)**
-  for the exact same state.
-- Changing states restores the initial synthetic fixture.
-- Error responses currently render fallback zero/empty values in both dashboard implementations.
-- Shared UI controls remain under **Components**.
+- Select a state in the sidebar (for example `Populated`, `Loading`, `Empty`, or `Error`).
+- Toggle the screen's feature flag in **Controls** or via the matching pill in **Storybook's
+  top toolbar** to compare **Off (Legacy)** vs. **On (GatherSystem)** on the exact same data
+  without adding any overlay inside the app canvas.
+
+## Current & planned feature sections
+
+| Section | Flag key | Status |
+| --- | --- | --- |
+| **Administration / Dashboard** | `gathersystem_admin` | **Live** (`Features/Administration/Dashboard`) |
+| **Door / Check-In** | `gathersystem_door` | Planned next |
+| **Safety / Incidents** | `gathersystem_incidents` | Planned next |
+| **Guardian / Home & Child** | `gathersystem_guardian` | Planned |
+| **Bible Bee / Household** | `gathersystem_bible_bee_household` | Planned |
+| **Registration / Family Wizard** | `gathersystem_registration` | Planned |
+| **Auth / Sign In & Account Entry** | `gathersystem_auth`, `gathersystem_account_entry` | Planned |
+
+Shared primitives (`Button`, `Input`, `Alert`, `Badge`, `EmptyState`, `Card`, `Table`, dialogs,
+and notices) live under **Components**.

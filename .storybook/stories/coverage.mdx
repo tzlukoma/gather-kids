@@ -4,15 +4,62 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Coverage and migration map
 
-| Surface | Feature flag | Classification | Story coverage |
-| --- | --- | --- | --- |
-| Button, Input | — | Shared implementations | Delivered: default/disabled, door/destructive, validation |
-| Design tokens | — | Shared foundations | Delivered: color, type, density, radius/elevation |
-| Administration / Dashboard | `gathersystem_admin` | Flagged Legacy ↔ GatherSystem | Delivered: Populated, Loading, Empty, Error with flag toggle |
-| Door / Check In | `gathersystem_door` | Flagged Legacy ↔ GatherSystem | Planned: later slice |
-| Safety / Incidents | `gathersystem_incidents` | Flagged Legacy ↔ GatherSystem | Planned: later slice |
-| Guardian, registration, Bible Bee, rosters | Per-feature flags | Inventory pending | Planned: later slices |
+This page tracks every gatherKids UI surface, its PostHog feature flag (when flagged), its
+source components, and its current Storybook coverage.
 
-Legacy means the maintained legacy component path (flag off), not historical branding.
-Every feature lives in one `Features/<Domain>/<Feature>` section; when a flag retires and
-Legacy is removed, drop the flag control from that story without changing its sidebar path.
+---
+
+## Feature screens
+
+| Domain / Feature | Feature flag | Implementations | Story coverage |
+| --- | --- | --- | --- |
+| Administration / Dashboard | `gathersystem_admin` | `admin-dashboard-legacy.tsx` ↔ `admin-dashboard-gathersystem.tsx` | **Delivered:** Populated, Loading, Empty, Error + flag toggle |
+| Door / Check-In | `gathersystem_door` | `check-in-content-legacy.tsx` ↔ `check-in-content-gathersystem.tsx` | Planned (next slice) |
+| Safety / Incidents | `gathersystem_incidents` | `incidents-content-legacy.tsx` ↔ `incidents-content-gathersystem.tsx` | Planned (next slice) |
+| Guardian / Home & Child Profile | `gathersystem_guardian` | `household-profile.tsx` ↔ `guardian-home-gathersystem.tsx`, `guardian-child-gathersystem.tsx` | Planned |
+| Bible Bee / Household Progress | `gathersystem_bible_bee_household` | `parent-bible-bee-view.tsx` ↔ `bible-bee-household-gathersystem.tsx` | Planned |
+| Registration / Family Wizard | `gathersystem_registration` | `register/page-legacy.tsx` ↔ `registration-wizard/` | Planned |
+| Auth / Sign In & Account Entry | `gathersystem_auth`, `gathersystem_account_entry` | `login/page.tsx`, `create-account-legacy.tsx` | Planned |
+| Staff Admin (Rosters, Ministries, Events, Bible Bee Manage) | — (shared) | `rosters/page.tsx`, `ministries/page.tsx`, `events-admin.tsx`, `bible-bee-manage.tsx` | Planned |
+
+> **Retirement rule:** Every feature lives at one stable path (`Features/<Domain>/<Feature>`).
+> When a GatherSystem flag reaches 100% rollout and its Legacy screen is removed from `src/`,
+> simply drop the flag toggle from that feature's story without renaming its sidebar entry.
+
+---
+
+## Shared UI components
+
+| Category | Component | Source | Story coverage |
+| --- | --- | --- | --- |
+| **Actions** | Button | `src/components/ui/button.tsx` | **Delivered:** Default, Disabled, Destructive, Door Check-In (Rule A) |
+| **Forms** | Input | `src/components/ui/input.tsx` | **Delivered:** Default, Disabled, Validation Error |
+| **Forms** | Textarea | `src/components/ui/textarea.tsx` | **Delivered:** Default, With Value, Disabled, Validation Error |
+| **Forms** | Phone Input | `src/components/ui/phone-input.tsx` | **Delivered:** Empty, Formatted, Disabled |
+| **Forms** | Checkbox | `src/components/ui/checkbox.tsx` | **Delivered:** Unchecked, Checked, Disabled |
+| **Forms** | Switch | `src/components/ui/switch.tsx` | **Delivered:** Off, On, Disabled |
+| **Forms** | Select | `src/components/ui/select.tsx` | **Delivered:** Default, Preselected, Disabled |
+| **Forms** | Radio Group | `src/components/ui/radio-group.tsx` | **Delivered:** Default, Disabled Option |
+| **Forms** | Draft Status Indicator | `src/components/ui/draft-status-indicator.tsx` | **Delivered:** Saving, Saved Recently, Error |
+| **Feedback** | Alert | `src/components/ui/alert.tsx` | **Delivered:** Default, Destructive |
+| **Feedback** | Badge | `src/components/ui/badge.tsx` | **Delivered:** Default, Secondary, Outline, Destructive, All Variants |
+| **Feedback** | Empty State | `src/components/ui/empty-state.tsx` | **Delivered:** Default, With Action, Filtered Empty |
+| **Feedback** | Permission Empty | `src/components/ui/permission-empty.tsx` | **Delivered:** Empty List, Restricted Scope |
+| **Feedback** | Load Stalled | `src/components/ui/load-stalled.tsx` | **Delivered:** Slow Load, Error With Retry |
+| **Feedback** | Progress | `src/components/ui/progress.tsx` | **Delivered:** Empty, In Progress, Complete |
+| **Feedback** | Spinner | `src/components/ui/spinner.tsx` | **Delivered:** Default |
+| **Layout** | Card | `src/components/ui/card.tsx` | **Delivered:** Standard, Summary Metric |
+| **Layout** | Tabs | `src/components/ui/tabs.tsx` | **Delivered:** Default |
+| **Layout** | Table | `src/components/ui/table.tsx` | **Delivered:** Roster Table |
+| **Layout** | Avatar | `src/components/ui/avatar.tsx` | **Delivered:** Fallback Initials, Multiple Sizes |
+| **Overlays** | Confirmation Dialog | `src/components/gatherKids/confirmation-dialog.tsx` | **Delivered:** Default, Destructive |
+| **Notices** | No Check-In Events Notice | `src/components/gatherKids/no-check-in-events-notice.tsx` | **Delivered:** Default |
+| **Notices** | Check-In Param Notice | `src/components/gatherKids/check-in-param-notice.tsx` | **Delivered:** Unreadable Filter, Unreadable Event |
+
+---
+
+## Foundations
+
+| Foundation | Source | Story coverage |
+| --- | --- | --- |
+| Color, Typography, Spacing & Density, Radius & Elevation | `docs/DESIGN_TOKENS.md`, `src/app/globals.css` | **Delivered:** `Foundations/Tokens` |

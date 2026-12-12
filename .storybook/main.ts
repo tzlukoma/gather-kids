@@ -1,10 +1,22 @@
 import { fileURLToPath } from 'node:url';
+import remarkGfm from 'remark-gfm';
 import { mockBoundary } from './mock-boundary';
 import type { StorybookConfig } from '@storybook/nextjs-vite';
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.@(ts|tsx)', './stories/**/*.@(mdx|stories.tsx)'],
-  addons: ['@storybook/addon-docs'],
+  addons: [
+    {
+      name: '@storybook/addon-docs',
+      options: {
+        mdxPluginOptions: {
+          mdxCompileOptions: {
+            remarkPlugins: [remarkGfm],
+          },
+        },
+      },
+    },
+  ],
   staticDirs: ['./public'],
   storySorts: [{ method: 'alphabetical', order: [
     'Introduction', ['Overview', 'Contributing Stories', 'Coverage and Migration Map'],
