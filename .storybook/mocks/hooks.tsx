@@ -1,0 +1,295 @@
+import { createContext, useContext } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { fn } from 'storybook/test';
+import {
+  activeCheckInEvents,
+  eventNameLookup,
+  FALLBACK_CHECK_IN_EVENTS,
+} from '@/lib/check-in-events';
+import type { DashboardData, Scenario } from '../dashboard/fixtures';
+import type {
+  DoorFixtureData,
+  FeatureScenario,
+  IncidentsFixtureData,
+} from '../features/fixtures';
+import { serviceDay } from '../fixtures';
+
+// Keep DashboardScenario export name for compatibility with existing dashboard preview
+export const DashboardScenario = createContext<Scenario>('Populated');
+export const FeatureScenarioContext = createContext<FeatureScenario>('Populated');
+
+const dashboardKey = (scenario: Scenario) => ['storybook-dashboard', scenario] as const;
+const doorKey = (scenario: FeatureScenario) => ['storybook-door', scenario] as const;
+const incidentsKey = (scenario: FeatureScenario) => ['storybook-incidents', scenario] as const;
+
+async function mockRequest(path: string, options?: RequestInit) {
+  if (!navigator.serviceWorker.controller) {
+    throw new Error('Storybook requires an active mock service worker');
+  }
+  const response = await fetch(path, options);
+  if (!response.ok) throw new Error('Synthetic mock failure');
+  return response.json();
+}
+
+// --- Dashboard hooks ---
+function useDashboardData() {
+  const scenario = useContext(DashboardScenario);
+  return useQuery<DashboardData>({
+    queryKey: dashboardKey(scenario),
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/dashboard?scenario=${scenario}`, { signal }),
+  });
+}
+
+export function useUnacknowledgedIncidents() {
+  const query = useDashboardData();
+  return { ...query, data: query.data?.incidents };
+}
+
+export function useCheckedInCount(_date: string) {
+  const query = useDashboardData();
+  return { ...query, data: query.data?.checkedInCount };
+}
+
+export function useRegistrationStats() {
+  const query = useDashboardData();
+  return { ...query, data: query.data?.registration };
+}
+
+export const acknowledge = fn((id: string) =>
+  mockRequest('/__storybook__/dashboard/acknowledge', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ incident_id: id }),
+  })
+);
+
+export function useAcknowledgeIncident() {
+  const dashScenario = useContext(DashboardScenario);
+  const featScenario = useContext(FeatureScenarioContext);
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: acknowledge,
+    onSuccess: (_result, id) => {
+      client.setQueryData<DashboardData>(
+        dashboardKey(dashScenario),
+        (data) =>
+          data && {
+            ...data,
+            incidents: data.incidents.filter((incident) => incident.incident_id !== id),
+          }
+      );
+      client.setQueryData<IncidentsFixtureData>(
+        incidentsKey(featScenario),
+        (data) =>
+          data && {
+            ...data,
+            incidents: data.incidents.map((incident) =>
+              incident.incident_id === id
+                ? { ...incident, admin_acknowledged_at: '2026-12-06T16:00:00Z' }
+                : incident
+            ),
+          }
+      );
+    },
+  });
+}
+
+// --- Door Check-In hooks ---
+function useDoorData() {
+  const scenario = useContext(FeatureScenarioContext);
+  return useQuery<DoorFixtureData>({
+    queryKey: doorKey(scenario),
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/door?scenario=${scenario}`, { signal }),
+  });
+}
+
+export function useChildrenForActiveCycle() {
+  const query = useDoorData();
+  return { ...query, data: query.data?.children };
+}
+
+export function useAttendance(_date: string) {
+  const query = useDoorData();
+  return { ...query, data: query.data?.attendance };
+}
+
+export function useGuardians() {
+  const query = useDoorData();
+  return { ...query, data: query.data?.guardians };
+}
+
+export function useHouseholds() {
+  const query = useDoorData();
+  return { ...query, data: query.data?.households };
+}
+
+export function useEmergencyContacts() {
+  const query = useDoorData();
+  return { ...query, data: query.data?.emergencyContacts };
+}
+
+export function useIncidents(_date?: string) {
+  const query = useDoorData();
+  return { ...query, data: query.data?.incidents };
+}
+
+export function useCheckInEvents() {
+  const query = useDoorData();
+  const persisted = query.isSuccess && Array.isArray(query.data?.events);
+  const allEvents = persisted ? query.data!.events : FALLBACK_CHECK_IN_EVENTS;
+  return {
+    events: activeCheckInEvents(allEvents),
+    allEvents,
+    isPersisted: persisted,
+    nameOf: eventNameLookup(allEvents),
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
+  };
+}
+
+export const checkInAction = fn((args: { childId: string; eventId: string; userId: string }) =>
+  mockRequest('/__storybook__/door/check-in', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+  })
+);
+
+export function useCheckInMutation() {
+  const scenario = useContext(FeatureScenarioContext);
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: checkInAction,
+    onSuccess: (_res, { childId, eventId, userId }) => {
+      client.setQueryData<DoorFixtureData>(doorKey(scenario), (data) =>
+        data
+          ? {
+              ...data,
+              attendance: [
+                ...data.attendance,
+                {
+                  attendance_id: `att_sb_${childId}`,
+                  event_id: eventId,
+                  child_id: childId,
+                  date: serviceDay,
+                  check_in_at: '2026-12-06T16:00:00Z',
+                  checked_in_by: userId,
+                },
+              ],
+            }
+          : data
+      );
+    },
+  });
+}
+
+export const checkOutAction = fn(
+  (args: {
+    attendanceId: string;
+    verifier: { method: 'PIN' | 'other'; value: string; pickedUpBy?: string };
+  }) =>
+    mockRequest('/__storybook__/door/check-out', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(args),
+    })
+);
+
+export function useCheckOutMutation() {
+  const scenario = useContext(FeatureScenarioContext);
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: checkOutAction,
+    onSuccess: (_res, { attendanceId }) => {
+      client.setQueryData<DoorFixtureData>(doorKey(scenario), (data) =>
+        data
+          ? {
+              ...data,
+              attendance: data.attendance.map((a) =>
+                a.attendance_id === attendanceId
+                  ? { ...a, check_out_at: '2026-12-06T16:00:00Z' }
+                  : a
+              ),
+            }
+          : data
+      );
+    },
+  });
+}
+
+export const transferAction = fn((args: { attendanceId: string; toEventId: string }) =>
+  mockRequest('/__storybook__/door/transfer', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+  })
+);
+
+export function useTransferCheckInMutation() {
+  const scenario = useContext(FeatureScenarioContext);
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: transferAction,
+    onSuccess: (_res, { attendanceId, toEventId }) => {
+      client.setQueryData<DoorFixtureData>(doorKey(scenario), (data) =>
+        data
+          ? {
+              ...data,
+              attendance: data.attendance.map((a) =>
+                a.attendance_id === attendanceId ? { ...a, event_id: toEventId } : a
+              ),
+            }
+          : data
+      );
+    },
+  });
+}
+
+export function useUpdateChildPhotoMutation() {
+  return useMutation({
+    mutationFn: fn(async () => ({ ok: true })),
+  });
+}
+
+// --- Incidents hooks ---
+function useIncidentsBundle() {
+  const scenario = useContext(FeatureScenarioContext);
+  return useQuery<IncidentsFixtureData>({
+    queryKey: incidentsKey(scenario),
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/incidents?scenario=${scenario}`, { signal }),
+  });
+}
+
+export function useIncidentsForUser(_user: unknown) {
+  const query = useIncidentsBundle();
+  return { ...query, data: query.data?.incidents };
+}
+
+export function useMinistries(_isActive?: boolean) {
+  const query = useIncidentsBundle();
+  return { ...query, data: query.data?.ministries };
+}
+
+export function useRegistrationCycles(_isActive?: boolean) {
+  const query = useIncidentsBundle();
+  return { ...query, data: query.data?.cycles };
+}
+
+export function useIncidentMinistryScope(_cycleId?: string) {
+  const query = useIncidentsBundle();
+  return { ...query, data: query.data?.ministryEnrollments };
+}
+
+export function useCheckedInChildren(_date?: string) {
+  const query = useIncidentsBundle();
+  return {
+    ...query,
+    data: query.data
+      ? query.data.children.filter((c) => query.data!.checkedInChildIds.includes(c.child_id))
+      : undefined,
+  };
+}
