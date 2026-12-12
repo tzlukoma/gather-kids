@@ -20,6 +20,8 @@ const config = {
 	testPathIgnorePatterns: [
 		'<rootDir>/.next/',
 		'<rootDir>/node_modules/',
+		'<rootDir>/.worktrees/',
+		'<rootDir>/.claude/',
 		'<rootDir>/tests/playwright/',
 		'<rootDir>/playwright-tests/'
 	],

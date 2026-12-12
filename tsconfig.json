@@ -37,7 +37,11 @@
   ],
   "exclude": [
     "node_modules",
-    "storybook-static"
+    "storybook-static",
+    ".worktrees",
+    ".claude",
+    "tmp",
+    "playwright-report"
   ],
   "ts-node": {
     "compilerOptions": {
