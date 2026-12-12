@@ -53,6 +53,11 @@ export const populatedGuardianProfile: HouseholdProfileData = {
     {
       ...syntheticChildren[0],
       age: 8,
+      incidents: [],
+      guardians: [syntheticGuardians[0]],
+      household: syntheticHouseholds[0],
+      emergencyContact: syntheticEmergencyContacts[0],
+      activeAttendance: syntheticAttendance[0],
       enrollments: [sundaySchoolEnrollment, bibleBeeMinistryEnrollment],
       enrollmentsByCycle: {
         cycle_2026: [sundaySchoolEnrollment, bibleBeeMinistryEnrollment],
@@ -61,6 +66,11 @@ export const populatedGuardianProfile: HouseholdProfileData = {
     {
       ...syntheticChildren[1],
       age: 6,
+      incidents: [],
+      guardians: [syntheticGuardians[0]],
+      household: syntheticHouseholds[0],
+      emergencyContact: syntheticEmergencyContacts[0],
+      activeAttendance: null,
       enrollments: [siblingEnrollment],
       enrollmentsByCycle: {
         cycle_2026: [siblingEnrollment],

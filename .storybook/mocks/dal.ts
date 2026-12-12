@@ -42,6 +42,11 @@ export interface HouseholdProfileData {
     enrollments?: MinistryEnrollment[];
     enrollmentsByCycle: Record<string, MinistryEnrollment[]>;
     age?: number;
+    incidents?: unknown[];
+    guardians?: Guardian[];
+    household?: Household | null;
+    emergencyContact?: EmergencyContact | null;
+    activeAttendance?: unknown;
   })[];
   registrations: unknown[];
   cycleNames?: Record<string, string>;
