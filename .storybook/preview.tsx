@@ -6,6 +6,7 @@ import { mswLoader } from 'msw-storybook-addon/csf3';
 import { setupWorker } from 'msw/browser';
 import MockDate from 'mockdate';
 import { dashboardHandlers } from './dashboard/handlers';
+import { featureHandlers } from './features/handlers';
 import { AuthProvider } from './mocks/auth-context';
 import '../src/app/globals.css';
 import './preview.css';
@@ -21,7 +22,7 @@ function StoryProviders({ children }: { children: ReactNode }) {
 const preview: Preview = {
   beforeEach: () => { MockDate.set('2026-12-06T16:00:00Z'); return () => MockDate.reset(); },
   loaders: [mswLoader(async () => {
-    const worker = setupWorker(...dashboardHandlers);
+    const worker = setupWorker(...featureHandlers, ...dashboardHandlers);
     await worker.start({ quiet: true, onUnhandledRequest(request, print) {
       const url = new URL(request.url);
       if (url.pathname.startsWith('/__storybook__/') || url.pathname.startsWith('/api/')) { print.error(); return; }
