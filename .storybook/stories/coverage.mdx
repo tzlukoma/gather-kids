@@ -17,15 +17,23 @@ source components, and its current Storybook coverage.
 | Door / Check-In | `gathersystem_door` | `check-in-content-legacy.tsx` ↔ `check-in-content-gathersystem.tsx` | **Delivered:** Populated, Loading, Empty, Error + flag toggle |
 | Safety / Incidents | `gathersystem_incidents` | `incidents-content-legacy.tsx` ↔ `incidents-content-gathersystem.tsx` | **Delivered:** Populated, Loading, Empty, Error + flag toggle |
 | Guardian / Home | `gathersystem_guardian` | `household-profile.tsx` ↔ `guardian-home-gathersystem.tsx` | **Delivered:** Populated, Loading, Empty + flag toggle |
+| Guardian / Child Detail | `gathersystem_guardian` | `child-card.tsx` ↔ `guardian-child-gathersystem.tsx` | **Delivered:** Populated, Loading + flag toggle |
+| Bible Bee / Family Overview | — (shared) | `household/bible-bee/page.tsx`, `parent-bible-bee-view.tsx` | **Delivered:** Populated, Empty |
 | Bible Bee / Child Progress | `gathersystem_bible_bee_household` | `child-bible-bee-detail.tsx` ↔ `bible-bee-household-gathersystem.tsx` | **Delivered:** Populated, EssayDivision, Loading, Empty + flag toggle |
+| Public / Home | — (shared) | `home-view.tsx` | **Delivered:** ActiveCycle, NoActiveCycle |
 | Registration / Family Wizard | `gathersystem_registration` | `register/page-legacy.tsx` ↔ `registration-wizard/` | **Delivered:** Default + flag toggle |
 | Auth / Account Entry | `gathersystem_account_entry` | `create-account-legacy.tsx` ↔ `magic-link-account-entry.tsx` | **Delivered:** Default + flag toggle |
 | Auth / Access Denied & Onboarding | `gathersystem_auth` | `unauthorized/page.tsx`, `onboarding/page.tsx` | **Delivered:** SignedIn, SignedOut, OptionalPassword, RequiredForRegistration + flag toggle |
-| Auth / Sign In | — (shared) | `login/page.tsx` | **Delivered:** PasswordAndMagicLink, MagicLinkOnly |
+| Auth / Sign In, Reset Password & Security | — (shared) | `login/page.tsx`, `auth/reset-password/page.tsx`, `settings/security/page.tsx` | **Delivered:** PasswordAndMagicLink, MagicLinkOnly, ValidRecoveryLink, MissingOrExpiredLink, Default |
 | Staff Admin / Events | `gathersystem_admin` (shell) | `events-admin.tsx` | **Delivered:** Populated, Loading, Empty, Error + shell toggle |
 | Staff Admin / Ministries | `gathersystem_admin` (shell) | `(admin)/ministries/page.tsx` | **Delivered:** Populated, Loading, Empty + shell toggle |
 | Staff Admin / Rosters | `gathersystem_admin` (shell) | `(admin)/rosters/page.tsx` | **Delivered:** Populated, Loading, Empty + shell toggle |
-| Staff Admin / Bible Bee Manage | — (shared) | `bible-bee-manage.tsx` | **Delivered:** Populated, Empty |
+| Staff Admin / Registrations | — (shared) | `(admin)/registrations/page.tsx` | **Delivered:** Populated, Loading, Empty |
+| Staff Admin / Leaders & Leader Detail | `gathersystem_admin` (shell) | `(admin)/leaders/page.tsx`, `(admin)/leaders/[leaderId]/page.tsx` | **Delivered:** Populated, Loading, Empty + shell toggle |
+| Staff Admin / Users | — (shared) | `(admin)/users/page.tsx` | **Delivered:** Populated, Loading, Empty |
+| Staff Admin / Branding | `gathersystem_admin` (shell) | `(admin)/branding/page.tsx` | **Delivered:** Populated, Loading, Error + shell toggle |
+| Staff Admin / Reports | `gathersystem_admin` (shell) | `(admin)/reports/page.tsx` | **Delivered:** Populated, Loading, Empty, Error + shell toggle |
+| Staff Admin / Bible Bee Progress & Manage | — (shared) | `(admin)/bible-bee/page.tsx`, `bible-bee-manage.tsx` | **Delivered:** Populated, Empty |
 
 > **Retirement rule:** Every feature lives at one stable path (`Features/<Domain>/<Feature>`).
 > When a GatherSystem flag reaches 100% rollout and its Legacy screen is removed from `src/`,

@@ -19,6 +19,13 @@ import {
   populatedEventsData,
   populatedMinistriesData,
 } from './staff-and-reg-fixtures';
+import {
+  syntheticAuthUsers,
+  syntheticBrandingSettings,
+  syntheticHouseholdList,
+  syntheticLeaderDetail,
+  syntheticLeaders,
+} from './remaining-legacy-fixtures';
 
 export const featureHandlers = [
   http.get('/__storybook__/door', async ({ request }) => {
@@ -95,4 +102,34 @@ export const featureHandlers = [
   http.post('/api/auth/magic-link', () => HttpResponse.json({ ok: true })),
   http.post('/api/auth/test-login', () => HttpResponse.json({ ok: true })),
   http.post('/api/auth/test-signup', () => HttpResponse.json({ ok: true })),
+
+  http.get('/__storybook__/registrations', async ({ request }) => {
+    const scenario = new URL(request.url).searchParams.get('scenario');
+    if (scenario === 'Loading') await delay('infinite');
+    if (scenario === 'Empty') return HttpResponse.json([]);
+    return HttpResponse.json(syntheticHouseholdList);
+  }),
+
+  http.get('/__storybook__/leaders', async ({ request }) => {
+    const scenario = new URL(request.url).searchParams.get('scenario');
+    if (scenario === 'Loading') await delay('infinite');
+    if (scenario === 'Empty') return HttpResponse.json({ leaders: [], detail: null });
+    return HttpResponse.json({ leaders: syntheticLeaders, detail: syntheticLeaderDetail });
+  }),
+
+  http.get('/__storybook__/users', async ({ request }) => {
+    const scenario = new URL(request.url).searchParams.get('scenario');
+    if (scenario === 'Loading') await delay('infinite');
+    if (scenario === 'Empty') return HttpResponse.json([]);
+    return HttpResponse.json(syntheticAuthUsers);
+  }),
+
+  http.get('/__storybook__/branding', async ({ request }) => {
+    const scenario = new URL(request.url).searchParams.get('scenario');
+    if (scenario === 'Loading') await delay('infinite');
+    if (scenario === 'Error') {
+      return HttpResponse.json({ message: 'Synthetic branding error' }, { status: 500 });
+    }
+    return HttpResponse.json(syntheticBrandingSettings);
+  }),
 ];
