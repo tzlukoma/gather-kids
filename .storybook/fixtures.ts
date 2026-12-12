@@ -9,3 +9,12 @@ export const adminUser = {
   is_active: true,
   assignedMinistryIds: [],
 } satisfies BaseUser;
+
+export const guardianUser = {
+  uid: '00000000-0000-4000-8000-000000000633',
+  email: 'guardian.synthetic@example.invalid',
+  displayName: 'Taylor Synthetic',
+  metadata: { role: 'GUARDIAN', household_id: 'hh_synthetic_1' },
+  is_active: true,
+  assignedMinistryIds: [],
+} satisfies BaseUser;

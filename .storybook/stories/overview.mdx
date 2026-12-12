@@ -17,7 +17,7 @@ tokens, and GatherSystem feature-flag transitions without running Supabase or si
 | --- | --- |
 | **Introduction** | How the catalog works, the live coverage & feature-flag map, synthetic runtime check, and authoring guide. |
 | **Foundations** | Live swatches and scales for the implemented GatherSystem tokens (`docs/DESIGN_TOKENS.md`): Teal + Marigold palette, Work Sans + Merriweather typography, density, radius, and elevation. |
-| **Components** | Shared primitives (`src/components/ui/`) and reusable gatherKids notices/dialogs grouped by **Actions**, **Forms**, **Feedback**, **Layout**, **Overlays**, and **Notices**. |
+| **Components** | Shared primitives (`src/components/ui/`) and reusable gatherKids domain cards, dialogs, and notices grouped by **Actions**, **Forms**, **Feedback**, **Layout**, **Overlays**, **Notices**, and **Domain**. |
 | **Features** | Full-width inventory of key application screens grouped by domain (`Administration`, `Door`, `Safety`, `Guardian`, `Bible Bee`, `Registration`, `Auth`), showing every supported state (`Populated`, `Loading`, `Empty`, `Error`). |
 
 ---
@@ -37,14 +37,14 @@ Instead, each feature lives in **one** place under `Features/<Domain>/<Feature>`
 
 | Feature flag | Domain / Screen | Story status |
 | --- | --- | --- |
-| `gathersystem_admin` | Administration / Dashboard | Delivered (`Features/Administration/Dashboard`) |
-| `gathersystem_door` | Door / Check-In | Planned (next slice) |
-| `gathersystem_incidents` | Safety / Incidents | Planned (next slice) |
-| `gathersystem_guardian` | Guardian / Home & Child Profile | Planned |
-| `gathersystem_bible_bee_household` | Bible Bee / Household Progress | Planned |
-| `gathersystem_registration` | Registration / Family Wizard | Planned |
-| `gathersystem_auth` | Auth / Sign In | Planned |
-| `gathersystem_account_entry` | Auth / Account Entry | Planned |
+| `gathersystem_admin` | Administration / Dashboard | **Delivered** (`Features/Administration/Dashboard`) |
+| `gathersystem_door` | Door / Check-In | **Delivered** (`Features/Door/Check-In`) |
+| `gathersystem_incidents` | Safety / Incidents | **Delivered** (`Features/Safety/Incidents`) |
+| `gathersystem_guardian` | Guardian / Home | **Delivered** (`Features/Guardian/Home`) |
+| `gathersystem_bible_bee_household` | Bible Bee / Child Progress | **Delivered** (`Features/Bible Bee/Child Progress`) |
+| `gathersystem_registration` | Registration / Family Wizard | Planned (next slice) |
+| `gathersystem_auth` | Auth / Sign In | Planned (next slice) |
+| `gathersystem_account_entry` | Auth / Account Entry | Planned (next slice) |
 
 ---
 
