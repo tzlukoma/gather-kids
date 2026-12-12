@@ -34,7 +34,8 @@ const config: StorybookConfig = {
       envDir: false,
       plugins: [mockBoundary()],
       resolve: { alias: [
-        { find: /^@\/hooks\/data(?:\/(?:dashboard|attendance))?$/, replacement: fileURLToPath(new URL('./mocks/hooks.tsx', import.meta.url)) },
+        { find: /^@\/hooks\/data(?:\/(?:dashboard|attendance|users))?$/, replacement: fileURLToPath(new URL('./mocks/hooks.tsx', import.meta.url)) },
+        { find: /^@\/lib\/dal\/registration-cycle-utils$/, replacement: fileURLToPath(new URL('./mocks/registration-cycle-utils.ts', import.meta.url)) },
         { find: /^@\/lib\/dal$/, replacement: fileURLToPath(new URL('./mocks/dal.ts', import.meta.url)) },
         { find: /^@\/lib\/analytics\/browser$/, replacement: fileURLToPath(new URL('./mocks/analytics.ts', import.meta.url)) },
         { find: /^@\/contexts\/auth-context$/, replacement: fileURLToPath(new URL('./mocks/auth-context.tsx', import.meta.url)) },

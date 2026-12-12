@@ -14,12 +14,12 @@ source components, and its current Storybook coverage.
 | Domain / Feature | Feature flag | Implementations | Story coverage |
 | --- | --- | --- | --- |
 | Administration / Dashboard | `gathersystem_admin` | `admin-dashboard-legacy.tsx` ↔ `admin-dashboard-gathersystem.tsx` | **Delivered:** Populated, Loading, Empty, Error + flag toggle |
-| Door / Check-In | `gathersystem_door` | `check-in-content-legacy.tsx` ↔ `check-in-content-gathersystem.tsx` | Planned (next slice) |
-| Safety / Incidents | `gathersystem_incidents` | `incidents-content-legacy.tsx` ↔ `incidents-content-gathersystem.tsx` | Planned (next slice) |
-| Guardian / Home & Child Profile | `gathersystem_guardian` | `household-profile.tsx` ↔ `guardian-home-gathersystem.tsx`, `guardian-child-gathersystem.tsx` | Planned |
-| Bible Bee / Household Progress | `gathersystem_bible_bee_household` | `parent-bible-bee-view.tsx` ↔ `bible-bee-household-gathersystem.tsx` | Planned |
-| Registration / Family Wizard | `gathersystem_registration` | `register/page-legacy.tsx` ↔ `registration-wizard/` | Planned |
-| Auth / Sign In & Account Entry | `gathersystem_auth`, `gathersystem_account_entry` | `login/page.tsx`, `create-account-legacy.tsx` | Planned |
+| Door / Check-In | `gathersystem_door` | `check-in-content-legacy.tsx` ↔ `check-in-content-gathersystem.tsx` | **Delivered:** Populated, Loading, Empty, Error + flag toggle |
+| Safety / Incidents | `gathersystem_incidents` | `incidents-content-legacy.tsx` ↔ `incidents-content-gathersystem.tsx` | **Delivered:** Populated, Loading, Empty, Error + flag toggle |
+| Guardian / Home | `gathersystem_guardian` | `household-profile.tsx` ↔ `guardian-home-gathersystem.tsx` | **Delivered:** Populated, Loading, Empty + flag toggle |
+| Bible Bee / Child Progress | `gathersystem_bible_bee_household` | `child-bible-bee-detail.tsx` ↔ `bible-bee-household-gathersystem.tsx` | **Delivered:** Populated, EssayDivision, Loading, Empty + flag toggle |
+| Registration / Family Wizard | `gathersystem_registration` | `register/page-legacy.tsx` ↔ `registration-wizard/` | Planned (next slice) |
+| Auth / Sign In & Account Entry | `gathersystem_auth`, `gathersystem_account_entry` | `login/page.tsx`, `create-account-legacy.tsx` | Planned (next slice) |
 | Staff Admin (Rosters, Ministries, Events, Bible Bee Manage) | — (shared) | `rosters/page.tsx`, `ministries/page.tsx`, `events-admin.tsx`, `bible-bee-manage.tsx` | Planned |
 
 > **Retirement rule:** Every feature lives at one stable path (`Features/<Domain>/<Feature>`).
@@ -55,6 +55,13 @@ source components, and its current Storybook coverage.
 | **Overlays** | Confirmation Dialog | `src/components/gatherKids/confirmation-dialog.tsx` | **Delivered:** Default, Destructive |
 | **Notices** | No Check-In Events Notice | `src/components/gatherKids/no-check-in-events-notice.tsx` | **Delivered:** Default |
 | **Notices** | Check-In Param Notice | `src/components/gatherKids/check-in-param-notice.tsx` | **Delivered:** Unreadable Filter, Unreadable Event |
+| **Domain** | Child ID Card | `src/components/gatherKids/child-id-card.tsx` | **Delivered:** Default, With Scripture Progress, With Essay Summary, Computing Stats |
+| **Domain** | Checkout Dialog | `src/components/gatherKids/checkout-dialog.tsx` | **Delivered:** Standard PIN Checkout, Teen Self-Checkout Eligible |
+| **Domain** | Transfer Check-In Dialog | `src/components/gatherKids/transfer-check-in-dialog.tsx` | **Delivered:** Default |
+| **Domain** | Incident Details Dialog (Legacy) | `src/components/gatherKids/incident-details-dialog.tsx` | **Delivered:** Multiple Incidents, Single High Severity |
+| **Domain** | Incident Detail Dialog (GatherSystem) | `src/components/gatherKids/incident-detail-dialog-gathersystem.tsx` | **Delivered:** Pending With Acknowledge, Acknowledged |
+| **Domain** | Scripture Card | `src/components/gatherKids/scripture-card.tsx` | **Delivered:** Pending, Completed, Read-Only |
+| **Domain** | Essay Card | `src/components/gatherKids/essay-card.tsx` | **Delivered:** Default, With Submission Action |
 
 ---
 

@@ -6,6 +6,13 @@ import {
   populatedDoorData,
   populatedIncidentsData,
 } from './fixtures';
+import {
+  emptyBibleBeeData,
+  emptyGuardianData,
+  essayDivisionBibleBeeData,
+  populatedBibleBeeData,
+  populatedGuardianData,
+} from './guardian-biblebee-fixtures';
 
 export const featureHandlers = [
   http.get('/__storybook__/door', async ({ request }) => {
@@ -46,4 +53,21 @@ export const featureHandlers = [
       ...body,
     });
   }),
+
+  http.get('/__storybook__/guardian', async ({ request }) => {
+    const scenario = new URL(request.url).searchParams.get('scenario');
+    if (scenario === 'Loading') await delay('infinite');
+    if (scenario === 'Empty') return HttpResponse.json(emptyGuardianData);
+    return HttpResponse.json(populatedGuardianData);
+  }),
+
+  http.get('/__storybook__/bible-bee', async ({ request }) => {
+    const scenario = new URL(request.url).searchParams.get('scenario');
+    if (scenario === 'Loading') await delay('infinite');
+    if (scenario === 'Empty') return HttpResponse.json(emptyBibleBeeData);
+    if (scenario === 'EssayDivision') return HttpResponse.json(essayDivisionBibleBeeData);
+    return HttpResponse.json(populatedBibleBeeData);
+  }),
+  http.post('/__storybook__/bible-bee/toggle', () => HttpResponse.json({ ok: true })),
+  http.post('/__storybook__/bible-bee/submit-essay', () => HttpResponse.json({ ok: true })),
 ];

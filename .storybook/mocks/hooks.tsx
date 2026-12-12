@@ -12,15 +12,23 @@ import type {
   FeatureScenario,
   IncidentsFixtureData,
 } from '../features/fixtures';
+import type {
+  BibleBeeFixtureData,
+  BibleBeeScenario,
+  GuardianFixtureData,
+} from '../features/guardian-biblebee-fixtures';
 import { serviceDay } from '../fixtures';
 
 // Keep DashboardScenario export name for compatibility with existing dashboard preview
 export const DashboardScenario = createContext<Scenario>('Populated');
 export const FeatureScenarioContext = createContext<FeatureScenario>('Populated');
+export const BibleBeeScenarioContext = createContext<BibleBeeScenario>('Populated');
 
 const dashboardKey = (scenario: Scenario) => ['storybook-dashboard', scenario] as const;
 const doorKey = (scenario: FeatureScenario) => ['storybook-door', scenario] as const;
 const incidentsKey = (scenario: FeatureScenario) => ['storybook-incidents', scenario] as const;
+const guardianKey = (scenario: FeatureScenario) => ['storybook-guardian', scenario] as const;
+const bibleBeeKey = (scenario: BibleBeeScenario) => ['storybook-bible-bee', scenario] as const;
 
 async function mockRequest(path: string, options?: RequestInit) {
   if (!navigator.serviceWorker.controller) {
@@ -292,4 +300,236 @@ export function useCheckedInChildren(_date?: string) {
       ? query.data.children.filter((c) => query.data!.checkedInChildIds.includes(c.child_id))
       : undefined,
   };
+}
+
+// --- Guardian Household hooks ---
+function useGuardianBundle() {
+  const scenario = useContext(FeatureScenarioContext);
+  return useQuery<GuardianFixtureData>({
+    queryKey: guardianKey(scenario),
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/guardian?scenario=${scenario}`, { signal }),
+  });
+}
+
+export function useHouseholdProfile(_householdId?: string) {
+  const query = useGuardianBundle();
+  return { ...query, data: query.data?.profile };
+}
+
+export function useHousehold(_householdId?: string) {
+  const query = useGuardianBundle();
+  return { ...query, data: query.data?.profile.household };
+}
+
+export function useHouseholdAttendance(_householdId?: string, _date?: string) {
+  const query = useGuardianBundle();
+  return { ...query, data: query.data?.attendance };
+}
+
+// Household editing & user-association mutations (no-op stubs returning synthetic ok)
+function useNoopMutation<TArgs = unknown>() {
+  return useMutation({
+    mutationFn: fn(async (_args: TArgs) => ({ ok: true })),
+  });
+}
+
+export const useRemoveGuardian = () => useNoopMutation();
+export const useSoftDeleteChild = () => useNoopMutation();
+export const useReactivateChild = () => useNoopMutation();
+export const useAddGuardian = () => useNoopMutation();
+export const useUpdateGuardian = () => useNoopMutation();
+export const useUpdateEmergencyContact = () => useNoopMutation();
+export const useAddChild = () => useNoopMutation();
+export const useUpdateChild = () => useNoopMutation();
+export const useUpdateHousehold = () => useNoopMutation();
+export const useAddChildEnrollment = () => useNoopMutation();
+export const useRemoveChildEnrollment = () => useNoopMutation();
+export const useUpdateChildEnrollmentFields = () => useNoopMutation();
+
+export function useHouseholdUser(_householdId?: string) {
+  return {
+    data: {
+      user_id: 'user_synthetic_guardian',
+      email: 'guardian.synthetic@example.test',
+      name: 'Taylor Synthetic',
+    },
+    isLoading: false,
+    error: null,
+  };
+}
+
+export function useAvailableUsers() {
+  return {
+    data: [
+      {
+        user_id: 'user_synthetic_guardian',
+        email: 'guardian.synthetic@example.test',
+        name: 'Taylor Synthetic',
+      },
+    ],
+    isLoading: false,
+    error: null,
+  };
+}
+
+export const useUpdateHouseholdUser = () => useNoopMutation();
+
+// --- Bible Bee Household hooks ---
+function useBibleBeeBundle() {
+  const scenario = useContext(BibleBeeScenarioContext);
+  return useQuery<BibleBeeFixtureData>({
+    queryKey: bibleBeeKey(scenario),
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/bible-bee?scenario=${scenario}`, { signal }),
+  });
+}
+
+export function useChild(_childId?: string) {
+  const query = useBibleBeeBundle();
+  return { ...query, data: query.data?.child };
+}
+
+export function useBibleBeeCycles() {
+  const query = useBibleBeeBundle();
+  return { ...query, data: query.data?.cycles };
+}
+
+export function useChildEnrollments(_childId?: string) {
+  const query = useBibleBeeBundle();
+  return { ...query, data: query.data?.enrollments };
+}
+
+export function useStudentAssignmentsQuery(_childId?: string, _cycleId?: string) {
+  const query = useBibleBeeBundle();
+  return {
+    ...query,
+    data: query.data
+      ? {
+          scriptures: query.data.scriptures,
+          essays: query.data.essays,
+        }
+      : undefined,
+  };
+}
+
+export function useBibleBeeStats(_childId?: string, _cycleId?: string) {
+  const query = useBibleBeeBundle();
+  const bundle = query.data;
+  if (!bundle) {
+    return { ...query, data: undefined };
+  }
+
+  const { scriptures, essays, divisionName, requiredScriptures } = bundle;
+  const essayAssigned = essays.length > 0;
+  const essaySummary =
+    essays.length > 0 && scriptures.length === 0
+      ? {
+          count: essays.length,
+          submitted: essays.filter((e) => e.status === 'submitted').length,
+          pending: essays.filter((e) => e.status !== 'submitted').length,
+        }
+      : null;
+
+  if (scriptures.length === 0 && essays.length === 0) {
+    return {
+      ...query,
+      data: {
+        bbStats: null,
+        essaySummary: null,
+        divisionEssayPrompts: [],
+      },
+    };
+  }
+
+  const completed = scriptures
+    .filter((s) => s.status === 'completed')
+    .reduce((sum, s) => sum + (s.counts_for || 1), 0);
+  const required = requiredScriptures || scriptures.length;
+  const percentDone = required > 0 ? Math.min(100, Math.round((completed / required) * 100)) : 0;
+  const bonus = Math.max(0, completed - required);
+
+  return {
+    ...query,
+    data: {
+      bbStats: {
+        requiredScriptures: required,
+        completedScriptures: completed,
+        percentDone,
+        bonus,
+        division: {
+          name: divisionName,
+          min_grade: essayAssigned ? 7 : 3,
+          max_grade: essayAssigned ? 12 : 6,
+        },
+        essayAssigned,
+      },
+      essaySummary,
+      divisionEssayPrompts: essays.map((e) => e.essayPrompt).filter(Boolean),
+    },
+  };
+}
+
+export const toggleScriptureAction = fn((args: { id: string; complete: boolean }) =>
+  mockRequest('/__storybook__/bible-bee/toggle', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+  })
+);
+
+export function useToggleScriptureMutation(_childId?: string, _cycleId?: string) {
+  const scenario = useContext(BibleBeeScenarioContext);
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: toggleScriptureAction,
+    onSuccess: (_res, { id, complete }) => {
+      client.setQueryData<BibleBeeFixtureData>(bibleBeeKey(scenario), (data) =>
+        data
+          ? {
+              ...data,
+              scriptures: data.scriptures.map((s) =>
+                s.id === id
+                  ? {
+                      ...s,
+                      status: complete ? 'completed' : 'not_started',
+                      completedAt: complete ? '2026-12-06T16:00:00Z' : undefined,
+                    }
+                  : s
+              ),
+            }
+          : data
+      );
+    },
+  });
+}
+
+export const submitEssayAction = fn((args: { bibleBeeCycleId: string }) =>
+  mockRequest('/__storybook__/bible-bee/submit-essay', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+  })
+);
+
+export function useSubmitEssayMutation(_childId?: string, _cycleId?: string) {
+  const scenario = useContext(BibleBeeScenarioContext);
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: submitEssayAction,
+    onSuccess: () => {
+      client.setQueryData<BibleBeeFixtureData>(bibleBeeKey(scenario), (data) =>
+        data
+          ? {
+              ...data,
+              essays: data.essays.map((e) => ({
+                ...e,
+                status: 'submitted',
+                submitted_at: '2026-12-06T16:00:00Z',
+              })),
+            }
+          : data
+      );
+    },
+  });
 }
