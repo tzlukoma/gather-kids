@@ -16,7 +16,7 @@ function FeatureFlagTool() {
 
   if (!flag?.key) return null;
 
-  const isOn = Boolean(args[flag.key]);
+  const isOn = Boolean(args?.[flag.key]);
   const offLabel = flag.offLabel ?? 'Legacy';
   const onLabel = flag.onLabel ?? 'GatherSystem';
 
@@ -27,7 +27,7 @@ function FeatureFlagTool() {
       aria-checked={isOn}
       aria-label={`Toggle feature flag ${flag.key}`}
       title={`Feature flag ${flag.key}: click to switch between ${offLabel} (OFF) and ${onLabel} (ON)`}
-      onClick={() => updateArgs({ [flag.key]: !isOn })}
+      onClick={() => updateArgs?.({ [flag.key]: !isOn })}
       style={{
         display: 'inline-flex',
         alignItems: 'center',

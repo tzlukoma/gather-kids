@@ -38,4 +38,22 @@ test('Bible Bee Child Progress toggles gathersystem_bible_bee_household via Stor
   await expect(canvas.getByRole('region', { name: 'GatherSystem' })).toBeVisible();
   await expect(toolbarFlag).toContainText('ON · GatherSystem');
   await expect(canvas.getByText('Psalm 119:105').first()).toBeVisible();
+  await expect(page.getByText('The Storybook Manager UI encountered an error')).toHaveCount(0);
+});
+
+test('Switching between flagged features does not crash the Storybook Manager toolbar', async ({
+  page,
+}) => {
+  await page.goto('/?path=/docs/introduction-overview--docs');
+  await page.goto('/?path=/story/features-bible-bee-child-progress--populated');
+  await expect(page.getByText('The Storybook Manager UI encountered an error')).toHaveCount(0);
+  await expect(
+    page.getByRole('switch', { name: 'Toggle feature flag gathersystem_bible_bee_household' })
+  ).toBeVisible();
+
+  await page.goto('/?path=/story/features-guardian-home--populated');
+  await expect(page.getByText('The Storybook Manager UI encountered an error')).toHaveCount(0);
+  await expect(
+    page.getByRole('switch', { name: 'Toggle feature flag gathersystem_guardian' })
+  ).toBeVisible();
 });
