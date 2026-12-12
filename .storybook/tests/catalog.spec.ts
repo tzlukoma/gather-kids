@@ -10,7 +10,7 @@ test('catalog renders every story and docs page without external requests', asyn
   const index = await (await request.get('/index.json')).json();
   for (const entry of Object.values(index.entries) as { id: string; type: string }[]) {
     await page.goto(`/iframe.html?id=${entry.id}&viewMode=${entry.type === 'docs' ? 'docs' : 'story'}`);
-    await expect(page.locator(entry.type === 'docs' ? '.sbdocs-content' : '#storybook-root')).not.toBeEmpty();
+    await expect(page.locator(entry.type === 'docs' ? '.sbdocs-content' : '#storybook-root > *').first()).toBeVisible();
     await expect(page.locator('.sb-errordisplay')).not.toBeVisible();
   }
   expect(errors).toEqual([]);
@@ -40,12 +40,12 @@ for (const width of [1280, 390]) {
   });
 }
 
-test('sidebar exposes the five scalable sections', async ({ page }) => {
+test('sidebar exposes the four scalable sections', async ({ page }) => {
   await page.goto('/?path=/docs/introduction-overview--docs');
-  for (const section of ['Introduction', 'Foundations', 'Components', 'Features', 'Comparisons']) {
+  for (const section of ['Introduction', 'Foundations', 'Components', 'Features']) {
     await expect(page.getByRole('row', { name: section, exact: true })).toBeVisible();
   }
-  await expect(page.locator('[aria-level="1"]')).toHaveText(['Introduction', 'Foundations', 'Components', 'Features', 'Comparisons']);
+  await expect(page.locator('[aria-level="1"]')).toHaveText(['Introduction', 'Foundations', 'Components', 'Features']);
   await expect(page.frameLocator('#storybook-preview-iframe').getByRole('heading', { name: 'gatherKids UI catalog' })).toBeVisible();
   await page.screenshot({ path: 'test-results/storybook-catalog-desktop.png', fullPage: true });
 });

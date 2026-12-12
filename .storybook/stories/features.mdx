@@ -2,10 +2,16 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Features/Overview" />
 
-# Feature stories
+# Feature inventory
 
-Screen stories arrive in phase two, starting with Administration / Dashboard.
-Add them as `Features/<Domain>/<Feature>/Legacy` and the matching GatherSystem
-family, with the same typed synthetic fixtures and meaningful scenario names.
-Shared controls remain under Components. This page reserves the scalable section;
-no feature-screen coverage is claimed by phase one.
+Each entry under `Features/<Domain>/<Feature>` inventories one real gatherKids screen and all
+of its supported states (`Populated`, `Loading`, `Empty`, `Error`) using synthetic MSW data.
+
+Available now: **`Features/Administration/Dashboard`**.
+
+- Toggle **`gathersystem_admin`** in the **Controls** panel (or click the `gathersystem_admin`
+  pill in Storybook's top toolbar) to switch between **Off (Legacy)** and **On (GatherSystem)**
+  for the exact same state.
+- Changing states restores the initial synthetic fixture.
+- Error responses currently render fallback zero/empty values in both dashboard implementations.
+- Shared UI controls remain under **Components**.

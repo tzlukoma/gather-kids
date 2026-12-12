@@ -4,15 +4,15 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Coverage and migration map
 
-| Surface | Classification | Story coverage |
-| --- | --- | --- |
-| Button, Input | Shared implementations | Delivered: default/disabled, door/destructive, validation |
-| Design tokens | Shared foundations | Delivered: color, type, density, radius/elevation |
-| Administration / Dashboard | Paired Legacy + GatherSystem | Planned: phase two |
-| Door / Check In | Paired Legacy + GatherSystem | Planned: later slice |
-| Safety / Incidents | Paired Legacy + GatherSystem | Planned: later slice |
-| Guardian, registration, Bible Bee, rosters | Inventory pending | Planned: later slices |
+| Surface | Feature flag | Classification | Story coverage |
+| --- | --- | --- | --- |
+| Button, Input | — | Shared implementations | Delivered: default/disabled, door/destructive, validation |
+| Design tokens | — | Shared foundations | Delivered: color, type, density, radius/elevation |
+| Administration / Dashboard | `gathersystem_admin` | Flagged Legacy ↔ GatherSystem | Delivered: Populated, Loading, Empty, Error with flag toggle |
+| Door / Check In | `gathersystem_door` | Flagged Legacy ↔ GatherSystem | Planned: later slice |
+| Safety / Incidents | `gathersystem_incidents` | Flagged Legacy ↔ GatherSystem | Planned: later slice |
+| Guardian, registration, Bible Bee, rosters | Per-feature flags | Inventory pending | Planned: later slices |
 
-Legacy means the maintained legacy component path, not historical branding.
-Mark future entries as shared, paired, legacy-only, or GatherSystem-only after
-checking real implementations. Missing counterparts must not be invented.
+Legacy means the maintained legacy component path (flag off), not historical branding.
+Every feature lives in one `Features/<Domain>/<Feature>` section; when a flag retires and
+Legacy is removed, drop the flag control from that story without changing its sidebar path.
