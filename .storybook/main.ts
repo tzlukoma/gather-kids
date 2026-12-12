@@ -40,6 +40,7 @@ const config: StorybookConfig = {
         { find: /^@\/lib\/dal$/, replacement: fileURLToPath(new URL('./mocks/dal.ts', import.meta.url)) },
         { find: /^@\/lib\/db-utils$/, replacement: fileURLToPath(new URL('./mocks/dal.ts', import.meta.url)) },
         { find: /^@\/lib\/supabaseClient$/, replacement: fileURLToPath(new URL('./mocks/supabaseClient.ts', import.meta.url)) },
+        { find: /^@\/lib\/offline-supabase$/, replacement: fileURLToPath(new URL('./mocks/offline-supabase.ts', import.meta.url)) },
         { find: /^@\/lib\/analytics\/browser$/, replacement: fileURLToPath(new URL('./mocks/analytics.ts', import.meta.url)) },
         { find: /^@\/contexts\/auth-context$/, replacement: fileURLToPath(new URL('./mocks/auth-context.tsx', import.meta.url)) },
         { find: /^@\/contexts\/feature-flag-context$/, replacement: fileURLToPath(new URL('./mocks/feature-flag-context.tsx', import.meta.url)) },

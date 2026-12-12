@@ -210,4 +210,6 @@ export const dbAdapter = {
   deleteFormDraft: fn(async () => undefined),
   listBibleBeeEnrollments: fn(async () => []),
   listChildren: fn(async () => populatedDoorData.children),
+  listMinistries: fn(async () => syntheticMinistries),
+  listRegistrationCycles: fn(async () => syntheticRegistrationCycles),
 };
