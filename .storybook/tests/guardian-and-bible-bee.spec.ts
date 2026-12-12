@@ -37,5 +37,5 @@ test('Bible Bee Child Progress toggles gathersystem_bible_bee_household via Stor
   await toolbarFlag.click();
   await expect(canvas.getByRole('region', { name: 'GatherSystem' })).toBeVisible();
   await expect(toolbarFlag).toContainText('ON · GatherSystem');
-  await expect(canvas.getByText('Proverbs 3:5').first()).toBeVisible();
+  await expect(canvas.getByText('Psalm 119:105').first()).toBeVisible();
 });
