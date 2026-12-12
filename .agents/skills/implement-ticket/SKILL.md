@@ -49,25 +49,17 @@ Do not ask Thomas to make routine, reversible implementation choices.
 
 ## 5. Worktree, branch, and status
 
-Do not implement on the primary checkout. Create a dedicated worktree first: [git-worktree](../git-worktree/SKILL.md).
+Do not implement on the primary checkout. Fast path (creates or reuses worktree, installs deps only if needed, adds `agent:managed`, moves Roadmap status to **Agent Working**):
 
 ```bash
-git fetch origin main
-mkdir -p .worktrees
-git worktree add -b <type>/<short-name> .worktrees/<short-name> origin/main
+scripts/agent/start-ticket.sh <n> <type>/<short-name> --agent <Agent> --risk <Low|Medium|High>
 ```
+
+Or run the manual steps in [git-worktree](../git-worktree/SKILL.md) and `scripts/agent/move-roadmap-status.sh <n> "Agent Working"`.
 
 `<type>` is `feat`, `fix`, `chore`, `docs`, `ci`, `refactor`, or `test`.
 
 Continue implementation, commits, and the draft PR from that worktree.
-
-When permitted:
-
-```bash
-gh issue edit <n> --add-label "agent:managed"
-```
-
-Move the **issue** to **Agent Working**. Exact Project field commands are in [escalate-to-human](../escalate-to-human/SKILL.md).
 
 ## 6. Implement
 

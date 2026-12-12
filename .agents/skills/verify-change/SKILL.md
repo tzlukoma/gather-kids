@@ -12,13 +12,20 @@ Follow [`AGENTS.md`](../../../AGENTS.md). Confirm every command against `package
 
 ## Default local gate (every PR)
 
-CI runs these on every pull request. Run them locally unless a check is documented as CI-only below.
+CI runs these on every pull request. For compact agent output (1-line summary per step; detailed tail only on failure), prefer:
 
 ```bash
-npm ci
+npm run verify:agent
+# during fast iteration (skip build, target one spec):
+npm run verify:agent -- --skip-build -- __tests__/path/to/spec.test.ts
+```
+
+Or run the individual commands directly (skip `npm ci` when `node_modules` already matches `package-lock.json`):
+
+```bash
 npm run lint
 npm run typecheck
-npm test -- --passWithNoTests
+npm run test:quiet               # quiet Jest (--silent --passWithNoTests); CI runs npm test -- --passWithNoTests
 npm run build
 ```
 
