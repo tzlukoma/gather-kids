@@ -88,3 +88,7 @@ prod-backup-*.dump
 # Storybook generated output
 /storybook-static/
 /debug-storybook.log
+
+# Temporary debug dumps, typecheck logs, and backup files
+/tmp/
+*.bak
