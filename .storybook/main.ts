@@ -1,12 +1,14 @@
 import { fileURLToPath } from 'node:url';
+import { mockBoundary } from './mock-boundary';
 import type { StorybookConfig } from '@storybook/nextjs-vite';
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.@(ts|tsx)', './stories/**/*.@(mdx|stories.tsx)'],
   addons: ['@storybook/addon-docs'],
+  staticDirs: ['./public'],
   storySorts: [{ method: 'alphabetical', order: [
     'Introduction', ['Overview', 'Contributing Stories', 'Coverage and Migration Map'],
-    'Foundations', 'Components', 'Features', 'Comparisons',
+    'Foundations', 'Components', 'Features',
   ] }],
   framework: {
     name: '@storybook/nextjs-vite',
@@ -18,7 +20,10 @@ const config: StorybookConfig = {
     return mergeConfig(config, {
       // Never load local app credentials into the Storybook build.
       envDir: false,
+      plugins: [mockBoundary()],
       resolve: { alias: [
+        ...['@/hooks/data/dashboard', '@/hooks/data'].map(find => ({ find, replacement: fileURLToPath(new URL('./mocks/dashboard.tsx', import.meta.url)) })),
+        { find: '@/lib/dal', replacement: fileURLToPath(new URL('./mocks/dal.ts', import.meta.url)) },
         { find: '@/contexts/auth-context', replacement: fileURLToPath(new URL('./mocks/auth-context.tsx', import.meta.url)) },
         { find: '@', replacement: fileURLToPath(new URL('../src', import.meta.url)) },
       ] },

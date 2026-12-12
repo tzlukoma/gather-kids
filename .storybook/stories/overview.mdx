@@ -4,12 +4,14 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # gatherKids UI catalog
 
-Explore actual app components using synthetic examples. Start with **Components**
-for controls and **Foundations** for the implemented Teal + marigold tokens.
+Explore actual app components and screens using synthetic examples. Start with **Components**
+for shared controls and **Foundations** for the implemented Teal + marigold tokens.
 
-**Features** groups screens by domain and feature, with Legacy/GatherSystem variants.
-**Comparisons** will show equivalent scenarios together. Phase one establishes the
-catalog; dashboard screen stories and comparisons are phase two of issue #632.
+**Features** is the living inventory of gatherKids screens and all of their states (`Populated`,
+`Loading`, `Empty`, `Error`). When a feature is gated by a PostHog feature flag (for example
+`gathersystem_admin`), flip the flag in **Controls** or via the matching pill in Storybook's
+top toolbar to switch between **Off (Legacy)** and **On (GatherSystem)** without leaving the
+story or adding any overlay to the live UI.
 
 Run `npm run storybook` (port 6006); build with `npm run build-storybook`.
 No environment files, sign-in, Supabase instance, or service credentials are needed.
