@@ -12,12 +12,14 @@ import { serviceDay } from '../fixtures';
 import {
   populatedDoorData,
   syntheticChildren,
+  syntheticGuardians,
   syntheticMinistries,
 } from '../features/fixtures';
 import {
   populatedGuardianProfile,
   syntheticBibleBeeCycles,
 } from '../features/guardian-biblebee-fixtures';
+import { syntheticBibleBeeProgressRows } from '../features/remaining-legacy-fixtures';
 import {
   syntheticAdminEssayPrompts,
   syntheticAdminScriptures,
@@ -25,6 +27,12 @@ import {
   syntheticMinistryGroups,
   syntheticRegistrationCycles,
 } from '../features/staff-and-reg-fixtures';
+
+export interface HouseholdListItem extends Household {
+  children: (Child & { enrollments: MinistryEnrollment[] })[];
+  original_registration_submitted_at: string | null;
+  latest_registration_submitted_at: string | null;
+}
 
 export interface HouseholdProfileData {
   household: Household | null;
@@ -34,6 +42,11 @@ export interface HouseholdProfileData {
     enrollments?: MinistryEnrollment[];
     enrollmentsByCycle: Record<string, MinistryEnrollment[]>;
     age?: number;
+    incidents?: unknown[];
+    guardians?: Guardian[];
+    household?: Household | null;
+    emergencyContact?: EmergencyContact | null;
+    activeAttendance?: unknown;
   })[];
   registrations: unknown[];
   cycleNames?: Record<string, string>;
@@ -84,7 +97,26 @@ export const addMinistryToGroup = fn(async () => ({ ok: true }));
 export const removeMinistryFromGroup = fn(async () => ({ ok: true }));
 export const saveMinistryAccount = fn(async () => ({ ok: true }));
 
-export const getHouseholdForUser = fn(async (_email?: string) => populatedGuardianProfile.household);
+export const getHouseholdForUser = fn(async (_uidOrEmail?: string) => 'hh_synthetic_1');
+export const needsRegistrationForActiveCycle = fn(async (_uid?: string) => false);
+export const getBibleBeeMinistry = fn(async () =>
+  syntheticMinistries.find((m) => m.code === 'bible-bee') ?? syntheticMinistries[1]
+);
+export const getBibleBeeProgressForCycle = fn(async (_cycleId?: string) =>
+  syntheticBibleBeeProgressRows
+);
+export const getAllGuardians = fn(async () => syntheticGuardians);
+export const migrateLeadersIfNeeded = fn(async () => false);
+export const saveLeaderProfile = fn(async (profile: Record<string, unknown>) => ({
+  leader_id: 'leader_synthetic_new',
+  ...profile,
+}));
+export const exportAttendanceRollupCSV = fn(
+  async () => 'Date,Event,Checked In\n2026-12-06,Sunday School,2'
+);
+export const exportEmergencySnapshotCSV = fn(
+  async () => 'Child,Allergies,Emergency Contact\nExample Child,Peanuts,Morgan Synthetic'
+);
 export const getHouseholdProfile = fn(async (_householdId?: string) => populatedGuardianProfile);
 export const loadHouseholdForRegistration = fn(async (_email?: string) => ({
   found: false,
@@ -178,4 +210,6 @@ export const dbAdapter = {
   deleteFormDraft: fn(async () => undefined),
   listBibleBeeEnrollments: fn(async () => []),
   listChildren: fn(async () => populatedDoorData.children),
+  listMinistries: fn(async () => syntheticMinistries),
+  listRegistrationCycles: fn(async () => syntheticRegistrationCycles),
 };

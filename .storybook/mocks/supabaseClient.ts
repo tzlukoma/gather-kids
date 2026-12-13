@@ -48,6 +48,10 @@ export const supabase = {
       data: {},
       error: null,
     })),
+    exchangeCodeForSession: fn(async (_code: string, _options?: unknown) => ({
+      data: { session: syntheticSession, user: syntheticSession.user },
+      error: null,
+    })),
     signOut: fn(async () => ({ error: null })),
     onAuthStateChange: fn(() => ({
       data: { subscription: { unsubscribe: () => undefined } },

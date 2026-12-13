@@ -24,6 +24,13 @@ import {
   type EventsFixtureData,
   type MinistriesFixtureData,
 } from '../features/staff-and-reg-fixtures';
+import {
+  syntheticBibleBeeProgressRows,
+  type SyntheticAuthUser,
+  type SyntheticLeaderDetail,
+} from '../features/remaining-legacy-fixtures';
+import type { HouseholdListItem } from './dal';
+import type { BrandingSettings, LeaderProfile } from '../../src/lib/types';
 import { syntheticChildren } from '../features/fixtures';
 import { serviceDay } from '../fixtures';
 
@@ -649,6 +656,94 @@ export function useScripturesForCycle(cycleId?: string) {
 export function useChildren() {
   return {
     data: syntheticChildren,
+    isLoading: false,
+    error: null,
+  };
+}
+
+// --- Registrations Directory hooks ---
+export function useHouseholdList(_cycleId?: string) {
+  const scenario = useContext(FeatureScenarioContext);
+  return useQuery<HouseholdListItem[]>({
+    queryKey: ['storybook-registrations', scenario],
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/registrations?scenario=${scenario}`, { signal }),
+  });
+}
+
+// --- Leaders Directory & Profile hooks ---
+function useLeadersBundle() {
+  const scenario = useContext(FeatureScenarioContext);
+  return useQuery<{ leaders: LeaderProfile[]; detail: SyntheticLeaderDetail | null }>({
+    queryKey: ['storybook-leaders', scenario],
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/leaders?scenario=${scenario}`, { signal }),
+  });
+}
+
+export function useLeaders() {
+  const query = useLeadersBundle();
+  return { ...query, data: query.data?.leaders };
+}
+
+export function useLeader(_leaderId?: string) {
+  const query = useLeadersBundle();
+  return { ...query, data: query.data?.detail ?? undefined };
+}
+
+export function useLeaderSearch(term: string) {
+  const query = useLeadersBundle();
+  const normalized = term.trim().toLowerCase();
+  const filtered = (query.data?.leaders ?? []).filter((leader) =>
+    `${leader.first_name} ${leader.last_name} ${leader.email ?? ''}`
+      .toLowerCase()
+      .includes(normalized)
+  );
+  return { ...query, data: normalized ? filtered : [] };
+}
+
+export const useUpdateLeaderStatusMutation = () => useNoopMutation();
+export const useSaveLeaderMembershipsMutation = () => useNoopMutation();
+export const useSaveLeaderProfileMutation = () => useNoopMutation();
+
+// --- Users Management hooks ---
+export function useUsers() {
+  const scenario = useContext(FeatureScenarioContext);
+  return useQuery<SyntheticAuthUser[]>({
+    queryKey: ['storybook-users', scenario],
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/users?scenario=${scenario}`, { signal }),
+  });
+}
+
+export const useCreateUser = () => useNoopMutation();
+export const useUpdateUser = () => useNoopMutation();
+
+// --- Branding Settings hooks ---
+export function useBrandingSettings(_orgId?: string) {
+  const scenario = useContext(FeatureScenarioContext);
+  return useQuery<BrandingSettings>({
+    queryKey: ['storybook-branding', scenario],
+    queryFn: ({ signal }) =>
+      mockRequest(`/__storybook__/branding?scenario=${scenario}`, { signal }),
+  });
+}
+
+export const useSaveBrandingSettings = () => useNoopMutation();
+
+// --- Bible Bee Admin Progress hooks ---
+export function useBibleBeeProgressForCycle(cycleId?: string) {
+  const scenario = useContext(BibleBeeScenarioContext);
+  return {
+    data: !cycleId || scenario === 'Empty' ? [] : syntheticBibleBeeProgressRows,
+    isLoading: scenario === 'Loading',
+    error: null,
+  };
+}
+
+export function useCanLeaderManageBibleBee(_leaderId?: string) {
+  return {
+    data: true,
     isLoading: false,
     error: null,
   };
