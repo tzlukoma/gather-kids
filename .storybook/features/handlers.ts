@@ -13,6 +13,12 @@ import {
   populatedBibleBeeData,
   populatedGuardianData,
 } from './guardian-biblebee-fixtures';
+import {
+  emptyEventsData,
+  emptyMinistriesData,
+  populatedEventsData,
+  populatedMinistriesData,
+} from './staff-and-reg-fixtures';
 
 export const featureHandlers = [
   http.get('/__storybook__/door', async ({ request }) => {
@@ -70,4 +76,23 @@ export const featureHandlers = [
   }),
   http.post('/__storybook__/bible-bee/toggle', () => HttpResponse.json({ ok: true })),
   http.post('/__storybook__/bible-bee/submit-essay', () => HttpResponse.json({ ok: true })),
+
+  http.get('/__storybook__/events', async ({ request }) => {
+    const scenario = new URL(request.url).searchParams.get('scenario');
+    if (scenario === 'Loading') await delay('infinite');
+    if (scenario === 'Error') {
+      return HttpResponse.json({ message: 'Synthetic events failure' }, { status: 500 });
+    }
+    return HttpResponse.json(scenario === 'Empty' ? emptyEventsData : populatedEventsData);
+  }),
+
+  http.get('/__storybook__/ministries', async ({ request }) => {
+    const scenario = new URL(request.url).searchParams.get('scenario');
+    if (scenario === 'Loading') await delay('infinite');
+    return HttpResponse.json(scenario === 'Empty' ? emptyMinistriesData : populatedMinistriesData);
+  }),
+
+  http.post('/api/auth/magic-link', () => HttpResponse.json({ ok: true })),
+  http.post('/api/auth/test-login', () => HttpResponse.json({ ok: true })),
+  http.post('/api/auth/test-signup', () => HttpResponse.json({ ok: true })),
 ];
