@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import {
 	Card,
@@ -19,41 +18,18 @@ import {
 	Users,
 	BookOpen,
 } from 'lucide-react';
-import { useBranding } from '@/contexts/branding-context';
-
 export default function NotFound() {
-	const { settings } = useBranding();
 
 	return (
 		<div className="min-h-screen bg-background flex items-center justify-center p-4">
 			<div className="max-w-2xl w-full">
 				<Card className="shadow-xl border border-border bg-card">
 					<CardHeader className="text-center pb-8">
-						{/* Brand Logo/Name */}
+						{/* Static branding keeps the 404 page provider-independent. */}
 						<div className="flex items-center justify-center mb-6">
-							{settings.logo_url ? (
-								<>
-									{/* PERF-08: next/image for optimized logo loading */}
-									<Image
-										src={settings.logo_url}
-										alt={`${settings.app_name || 'gatherKids'} Logo`}
-										width={200}
-										height={64}
-										className={`h-16 w-auto ${
-											settings.use_logo_only ? '' : 'max-w-[50%]'
-										} object-contain`}
-									/>
-									{!settings.use_logo_only && (
-										<div className="font-headline text-2xl font-bold text-foreground ml-2">
-											{settings.app_name || 'gatherKids'}
-										</div>
-									)}
-								</>
-							) : (
-								<div className="font-headline text-2xl font-bold text-foreground">
-									{settings.app_name || 'gatherKids'}
-								</div>
-							)}
+							<div className="font-headline text-2xl font-bold text-foreground">
+								gatherKids
+							</div>
 						</div>
 
 						{/* 404 Icon */}
