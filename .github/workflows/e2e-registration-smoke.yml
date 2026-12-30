@@ -27,7 +27,23 @@ jobs:
           version: '2.116.0'
 
       - name: Start local Supabase
-        run: supabase start --exclude studio --exclude edge-runtime
+        run: |
+          set -euo pipefail
+          cleanup_supabase() {
+            supabase stop --no-backup >/dev/null 2>&1 || true
+            if command -v docker >/dev/null 2>&1; then
+              leftovers="$(docker ps -aq --filter 'name=supabase_' 2>/dev/null || true)"
+              if [ -n "$leftovers" ]; then
+                docker rm -f $leftovers >/dev/null 2>&1 || true
+              fi
+            fi
+          }
+          cleanup_supabase
+          if ! supabase start --exclude studio --exclude edge-runtime; then
+            echo "::warning::Initial supabase start failed; cleaning up leftover containers and retrying once (issue #612)."
+            cleanup_supabase
+            supabase start --exclude studio --exclude edge-runtime
+          fi
 
       - name: Export local Supabase env
         run: |

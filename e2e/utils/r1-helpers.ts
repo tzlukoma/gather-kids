@@ -22,25 +22,85 @@ export function r1Describe(title: string, fn: () => void) {
   });
 }
 
+const POST_LOGIN_URL_PATTERN = /\/(household|register|rosters)/;
+const AUTH_REQUEST_PATTERN = /\/(auth\/v1\/token|api\/auth\/test-login)/;
+
 export async function loginWithPassword(
   page: Page,
   email: string,
   password: string,
 ) {
-  await page.goto('/login');
-  await page.locator('#email').fill(email);
-  await page.locator('#password').fill(password);
-  await page.getByRole('button', { name: /sign in/i }).click();
+  // Wait for `load` so Next.js dev scripts hydrate before filling controlled
+  // inputs and clicking the client-side onClick Sign In button (issue #612).
+  await page.goto('/login', { waitUntil: 'load' });
+
+  const emailInput = page.locator('#email');
+  const passwordInput = page.locator('#password');
+  const signInButton = page.getByRole('button', { name: /sign in/i });
+
+  await expect(emailInput).toBeVisible({ timeout: 30000 });
+  await expect(signInButton).toBeEnabled({ timeout: 30000 });
+
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    await emailInput.fill(email);
+    await passwordInput.fill(password);
+    // Guard against late React hydration resetting controlled inputs.
+    await expect(emailInput).toHaveValue(email);
+    await expect(passwordInput).toHaveValue(password);
+
+    const authResponsePromise = page
+      .waitForResponse(
+        (res) =>
+          AUTH_REQUEST_PATTERN.test(res.url()) &&
+          res.request().method() === 'POST',
+        { timeout: 10000 },
+      )
+      .catch(() => null);
+
+    await signInButton.click();
+
+    const authResponse = await authResponsePromise;
+    if (authResponse || POST_LOGIN_URL_PATTERN.test(page.url())) {
+      return;
+    }
+
+    if (attempt === 2) {
+      return;
+    }
+  }
 }
 
 export async function waitForPostLoginRoute(page: Page) {
   // The login page uses a client-side redirect. The smoke test only needs the
   // new route to be committed; waiting for `load` also waits on unrelated
   // Next.js resources and has caused otherwise-successful sign-ins to time out.
-  await page.waitForURL(/\/(household|register|rosters)/, {
-    timeout: 45000,
-    waitUntil: 'commit',
-  });
+  try {
+    await page.waitForURL(POST_LOGIN_URL_PATTERN, {
+      timeout: 45000,
+      waitUntil: 'commit',
+    });
+  } catch (err) {
+    const currentUrl = page.url();
+    const visibleAlerts = await page
+      .locator('[role="alert"], [role="status"]')
+      .allInnerTexts()
+      .then((texts) =>
+        texts
+          .map((t) => t.replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+          .slice(0, 5),
+      )
+      .catch(() => []);
+    const alertSummary =
+      visibleAlerts.length > 0
+        ? ` Visible alerts/toasts: ${visibleAlerts.join(' | ')}`
+        : ' No visible alerts/toasts.';
+    throw new Error(
+      `waitForPostLoginRoute timed out while on ${currentUrl}.${alertSummary} Cause: ${
+        err instanceof Error ? err.message : String(err)
+      }`,
+    );
+  }
 }
 
 export async function waitForRegisterFormReady(page: Page) {
